@@ -99,6 +99,30 @@ export function PatientQueueLive({ initialTasks, selectedId }: PatientQueueLiveP
           router.refresh();
         },
       )
+      .on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table: "patients" },
+        (payload) => {
+          // REPLICA IDENTITY FULL gives us the old row; we only need the id.
+          const oldRow = payload.old as { id?: string } | null;
+          const deletedId = oldRow?.id;
+          if (!deletedId) return;
+
+          setTasks((prev) => prev.filter((t) => t.patientId !== deletedId));
+          setNewIds((prev) => {
+            if (!prev.has(deletedId)) return prev;
+            const next = new Set(prev);
+            next.delete(deletedId);
+            return next;
+          });
+          const pending = timeoutsRef.current.get(deletedId);
+          if (pending) {
+            clearTimeout(pending);
+            timeoutsRef.current.delete(deletedId);
+          }
+          router.refresh();
+        },
+      )
       .subscribe();
 
     return () => {
