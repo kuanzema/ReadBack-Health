@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 
 import { AppHeader } from "@/components/chrome/app-header";
-import { ThemeProvider, themeInitScript } from "@/components/theme/theme-provider";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 
 import "./globals.css";
 
@@ -35,8 +35,10 @@ export default function RootLayout({
       className={`${interSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
-        {/* Inline pre-hydration script avoids a flash of incorrect theme. */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Render-blocking pre-hydration script avoids a flash of incorrect theme.
+            Kept as a static asset so React 19 treats it as a script resource
+            (inline <script> tags in components trigger a warning). */}
+        <script src="/theme-init.js" />
       </head>
       <body className="min-h-full bg-background text-foreground">
         <ThemeProvider>
