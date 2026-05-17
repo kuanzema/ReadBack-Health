@@ -1,10 +1,5 @@
 import { Suspense } from "react";
 
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/components/ui/resizable";
 import { CalendarPanel } from "@/components/workbench/calendar-panel";
 import { CallControls } from "@/components/workbench/call-controls";
 import { LiveContext } from "@/components/workbench/live-context";
@@ -13,6 +8,7 @@ import { MemoryCardSkeleton } from "@/components/workbench/memory-card-skeleton"
 import { PatientProfile } from "@/components/workbench/patient-profile";
 import { PatientQueue } from "@/components/workbench/patient-queue";
 import { TranscriptPanel } from "@/components/workbench/transcript-panel";
+import { WorkbenchShell } from "@/components/workbench/workbench-shell";
 import { CallSessionProvider } from "@/lib/call-session";
 import { getAllPatients, getCallQueue, getPatient } from "@/lib/patients";
 
@@ -31,14 +27,9 @@ export default async function Workbench({ searchParams }: PageProps) {
   return (
     <CallSessionProvider>
       <main className="h-full overflow-hidden bg-background">
-        <ResizablePanelGroup orientation="horizontal" className="h-full">
-          <ResizablePanel id="queue" defaultSize="20%" minSize="12%" maxSize="40%">
-            <PatientQueue tasks={queue} selectedId={selectedId} />
-          </ResizablePanel>
-
-          <ResizableHandle withHandle />
-
-          <ResizablePanel id="main" defaultSize={patient ? "55%" : "80%"} minSize="30%">
+        <WorkbenchShell
+          queue={<PatientQueue tasks={queue} selectedId={selectedId} />}
+          main={
             <section className="h-full overflow-y-auto">
               {patient ? (
                 <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
@@ -58,17 +49,9 @@ export default async function Workbench({ searchParams }: PageProps) {
                 <EmptyState patientCount={getAllPatients().length} />
               )}
             </section>
-          </ResizablePanel>
-
-          {patient && (
-            <>
-              <ResizableHandle withHandle />
-              <ResizablePanel id="calendar" defaultSize="25%" minSize="15%" maxSize="40%">
-                <CalendarPanel patient={patient} />
-              </ResizablePanel>
-            </>
-          )}
-        </ResizablePanelGroup>
+          }
+          calendar={patient ? <CalendarPanel patient={patient} /> : null}
+        />
       </main>
     </CallSessionProvider>
   );
