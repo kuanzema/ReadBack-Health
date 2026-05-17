@@ -1,0 +1,96 @@
+import type {
+  DeliveryProvider,
+  DeliveryProviderResult,
+  EmailDeliveryInput,
+  SmsDeliveryInput,
+} from "./types";
+
+export type AgentMailProviderConfig = {
+  apiKey: string;
+  inboxId: string;
+  apiBaseUrl?: string;
+  fetch?: typeof fetch;
+};
+
+export class AgentMailProvider implements DeliveryProvider {
+  readonly name = "agentmail";
+  private readonly apiBaseUrl: string;
+  private readonly fetchImpl: typeof fetch;
+
+  constructor(private readonly config: AgentMailProviderConfig) {
+    this.apiBaseUrl = config.apiBaseUrl ?? "https://api.agentmail.to/v0";
+    this.fetchImpl = config.fetch ?? fetch;
+  }
+
+  async sendSms(_input: SmsDeliveryInput): Promise<DeliveryProviderResult> {
+    throw new Error("AgentMail provider does not support SMS");
+  }
+
+  async sendEmail(input: EmailDeliveryInput): Promise<DeliveryProviderResult> {
+    const response = await this.fetchImpl(
+      `${this.apiBaseUrl}/inboxes/${encodeURIComponent(
+        this.config.inboxId,
+      )}/messages/send`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${this.config.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          to: input.to_email,
+          subject: input.message.subject,
+          text: input.message.text,
+          ...(input.message.html ? { html: input.message.html } : {}),
+        }),
+      },
+    );
+
+    const body = await parseJson(response);
+    if (!response.ok) {
+      throw new Error(providerErrorMessage("AgentMail", response.status, body));
+    }
+
+    return {
+      provider: "agentmail",
+      provider_message_id: extractMessageId(body),
+    };
+  }
+}
+
+async function parseJson(response: Response): Promise<unknown> {
+  const text = await response.text();
+  return text ? JSON.parse(text) : {};
+}
+
+function extractMessageId(body: unknown): string | undefined {
+  if (typeof body !== "object" || body === null) {
+    return undefined;
+  }
+
+  const record = body as Record<string, unknown>;
+  const data = record.data;
+  if (typeof record.id === "string") {
+    return record.id;
+  }
+  if (typeof data === "object" && data !== null && typeof (data as Record<string, unknown>).id === "string") {
+    return (data as Record<string, string>).id;
+  }
+
+  return undefined;
+}
+
+function providerErrorMessage(
+  provider: string,
+  status: number,
+  body: unknown,
+): string {
+  if (typeof body === "object" && body !== null) {
+    const message = (body as Record<string, unknown>).message;
+    if (typeof message === "string") {
+      return `${provider} ${status}: ${message}`;
+    }
+  }
+
+  return `${provider} request failed with status ${status}`;
+}

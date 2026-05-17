@@ -1,1 +1,1 @@
-export const contractPackageReady = true;
+export * from "./followup";
