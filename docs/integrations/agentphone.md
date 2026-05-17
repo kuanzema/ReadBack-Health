@@ -52,6 +52,19 @@ Request body:
 
 For this project, keep both `AGENTPHONE_AGENT_ID` and `AGENTPHONE_NUMBER_ID` explicit so setup is visible and reproducible.
 
+## Tested Demo Route
+
+Use SMS only for schedule confirmations.
+
+Working sender:
+
+```text
+15706825866
+AGENTPHONE_NUMBER_ID=cmpa3hfz9041xjz0050rarzb2
+```
+
+Do not use the shared iMessage number for the follow-up module. API sends from `+14126543597` returned AgentPhone `502` during testing. Do not use `+16185646108` for outbound SMS until 10DLC is enabled; it returned `403`.
+
 ## Outbound SMS Readiness
 
 AgentPhone supports inbound SMS immediately, but outbound SMS from US 10-digit numbers may require 10DLC registration before sends are allowed. If `POST /v1/messages` returns `403`, verify:
