@@ -119,6 +119,7 @@ describe("follow-up service config", () => {
         JSON.stringify({
           id: "in_test_1",
           amount_due: 2500,
+          status: "open",
           hosted_invoice_url: "https://invoice.stripe.com/i/test_123",
         }),
         { status: 200 },

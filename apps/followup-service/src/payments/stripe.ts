@@ -1,6 +1,8 @@
+import type { BillingInvoiceStatus } from "@readback/contracts";
 import type {
   CreateCopayInvoiceInput,
   CreateCopayInvoiceResult,
+  CopayInvoiceStatus,
   PaymentProvider,
 } from "./types";
 
@@ -11,6 +13,14 @@ type StripeCustomer = {
 type StripeInvoice = {
   id: string;
   amount_due?: number | null;
+  amount_paid?: number | null;
+  amount_remaining?: number | null;
+  currency?: string | null;
+  customer?: string | { id?: string | null } | null;
+  status?: string | null;
+  status_transitions?: {
+    paid_at?: number | null;
+  } | null;
   hosted_invoice_url?: string | null;
 };
 
@@ -117,6 +127,20 @@ export class StripeInvoicePaymentProvider implements PaymentProvider {
         `Stripe invoice amount mismatch: expected ${input.appointment.copay_cents}, got ${finalizedInvoice.amount_due ?? "unknown"}`,
       );
     }
+    if (
+      finalizedInvoice.amount_remaining !== undefined &&
+      finalizedInvoice.amount_remaining !== null &&
+      finalizedInvoice.amount_remaining !== input.appointment.copay_cents
+    ) {
+      throw new Error(
+        `Stripe invoice remaining amount mismatch: expected ${input.appointment.copay_cents}, got ${finalizedInvoice.amount_remaining}`,
+      );
+    }
+    if (finalizedInvoice.status !== "open") {
+      throw new Error(
+        `Stripe invoice is not payable: expected open, got ${finalizedInvoice.status ?? "unknown"}`,
+      );
+    }
 
     return {
       provider: this.name,
@@ -124,6 +148,15 @@ export class StripeInvoicePaymentProvider implements PaymentProvider {
       provider_customer_id: customer.id,
       payment_url: paymentUrl,
     };
+  }
+
+  async retrieveCopayInvoice(
+    providerPaymentId: string,
+  ): Promise<CopayInvoiceStatus> {
+    const invoice = await this.getJson<StripeInvoice>(
+      `/invoices/${providerPaymentId}`,
+    );
+    return stripeInvoiceStatus(invoice);
   }
 
   private async requestJson<T>(
@@ -149,12 +182,70 @@ export class StripeInvoicePaymentProvider implements PaymentProvider {
     return json as T;
   }
 
+  private async getJson<T>(path: string): Promise<T> {
+    const response = await this.fetchImpl(this.url(path), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${this.secretKey}`,
+      },
+    });
+    const json = await parseJson(response);
+
+    if (!response.ok) {
+      throw new Error(`Stripe ${path} failed: ${formatStripeError(json)}`);
+    }
+
+    return json as T;
+  }
+
   private url(path: string): string {
     const base = this.apiBaseUrl.endsWith("/")
       ? this.apiBaseUrl
       : `${this.apiBaseUrl}/`;
     return new URL(path.replace(/^\//, ""), base).toString();
   }
+}
+
+function stripeInvoiceStatus(invoice: StripeInvoice): CopayInvoiceStatus {
+  return {
+    provider: "stripe",
+    provider_payment_id: invoice.id,
+    provider_customer_id: readStripeCustomerId(invoice.customer),
+    status: mapStripeInvoiceStatus(invoice.status),
+    amount_due_cents: invoice.amount_due ?? 0,
+    amount_paid_cents: invoice.amount_paid ?? 0,
+    amount_remaining_cents: invoice.amount_remaining ?? 0,
+    payment_url: invoice.hosted_invoice_url ?? undefined,
+    paid_at: epochSecondsToIso(invoice.status_transitions?.paid_at ?? undefined),
+  };
+}
+
+function mapStripeInvoiceStatus(
+  status: string | null | undefined,
+): BillingInvoiceStatus {
+  if (status === "open" || status === "paid" || status === "uncollectible") {
+    return status;
+  }
+  if (status === "void") {
+    return "void";
+  }
+  return "unavailable";
+}
+
+function readStripeCustomerId(
+  customer: StripeInvoice["customer"],
+): string | undefined {
+  if (typeof customer === "string" && customer) {
+    return customer;
+  }
+  if (customer && typeof customer === "object" && customer.id) {
+    return customer.id;
+  }
+  return undefined;
+}
+
+function epochSecondsToIso(value: number | undefined): string | undefined {
+  return value ? new Date(value * 1000).toISOString() : undefined;
 }
 
 function invoiceMetadataFromInput(
@@ -165,6 +256,8 @@ function invoiceMetadataFromInput(
     "metadata[call_id]": input.call_id,
     "metadata[patient_id]": input.patient_id,
     "metadata[patient_display_name]": input.patient_display_name,
+    "metadata[contact_channel]": input.contact_channel,
+    "metadata[language]": input.language,
     "metadata[patient_phone_e164]": input.recipient.phone_e164,
     "metadata[patient_email]": input.recipient.email,
     "metadata[appointment_id]": input.appointment.appointment_id,

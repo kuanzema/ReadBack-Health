@@ -4,12 +4,20 @@ import {
   type BillingInvoiceStatus,
   type CopayDashboardEventType,
   type CopayDashboardPayload,
+  type FollowUpChannel,
+  type FollowUpProvider,
 } from "@readback/contracts";
+import type { DeliveryProvider } from "./providers/types";
+import type { FollowUpStore } from "./store/types";
+import { renderPaymentConfirmationMessage } from "./templates";
 
 export type StripeWebhookHandlerOptions = {
   secret?: string;
   processedWebhookIds?: Set<string>;
+  deliveryProvider?: DeliveryProvider;
+  store?: FollowUpStore;
   now?: () => Date;
+  createResultId?: () => string;
 };
 
 export type StripeWebhookAck = {
@@ -19,9 +27,23 @@ export type StripeWebhookAck = {
   event_id?: string;
   event_type?: string;
   dashboard_payload?: CopayDashboardPayload;
+  confirmation_delivery?: PaymentConfirmationDeliveryResult;
 };
 
 type StripeEventRecord = Record<string, unknown>;
+
+type PaymentConfirmationDeliveryResult = {
+  result_id: string;
+  channel: FollowUpChannel;
+  status: "sent" | "failed" | "skipped";
+  provider?: FollowUpProvider;
+  provider_message_id?: string;
+  idempotency_key: string;
+  fallback_from_channel?: FollowUpChannel;
+  sent_at?: string;
+  error_code?: string;
+  error_message?: string;
+};
 
 class StripeWebhookValidationError extends Error {
   constructor(message: string) {
@@ -119,6 +141,38 @@ export async function handleStripeWebhookRequest(
       invoice,
       metadata,
     });
+    await updatePaymentQuoteFromDashboardPayload({
+      store: options.store,
+      dashboardPayload,
+    });
+    const confirmationDelivery = await maybeSendPaymentConfirmation({
+      dashboardPayload,
+      metadata,
+      eventId,
+      processedWebhookIds: options.processedWebhookIds,
+      deliveryProvider: options.deliveryProvider,
+      now: options.now,
+      createResultId: options.createResultId,
+    });
+    const responseDashboardPayload =
+      confirmationDelivery?.status === "sent"
+        ? withConfirmationDelivery(dashboardPayload, confirmationDelivery)
+        : dashboardPayload;
+    const retryStatus = stripeRetryStatusForConfirmation(confirmationDelivery);
+    if (retryStatus) {
+      return jsonResponse(
+        {
+          ok: false,
+          duplicate: false,
+          handled: true,
+          event_id: eventId,
+          event_type: eventType,
+          dashboard_payload: responseDashboardPayload,
+          confirmation_delivery: confirmationDelivery,
+        },
+        retryStatus,
+      );
+    }
 
     options.processedWebhookIds?.add(eventId ?? `${eventType}:unknown`);
     return jsonResponse(
@@ -128,7 +182,8 @@ export async function handleStripeWebhookRequest(
         handled: true,
         event_id: eventId,
         event_type: eventType,
-        dashboard_payload: dashboardPayload,
+        dashboard_payload: responseDashboardPayload,
+        confirmation_delivery: confirmationDelivery,
       },
       200,
     );
@@ -142,6 +197,40 @@ export async function handleStripeWebhookRequest(
 
     throw error;
   }
+}
+
+async function updatePaymentQuoteFromDashboardPayload(input: {
+  store?: FollowUpStore;
+  dashboardPayload: CopayDashboardPayload;
+}): Promise<void> {
+  const providerPaymentId = input.dashboardPayload.billing.provider_invoice_id;
+  if (!providerPaymentId || !input.store?.updatePaymentQuoteByProviderPaymentId) {
+    return;
+  }
+
+  const status = input.dashboardPayload.billing.status;
+  await input.store.updatePaymentQuoteByProviderPaymentId(providerPaymentId, {
+    status: paymentQuoteStatusFromBillingStatus(status),
+    payment_status: status,
+    payment_url: input.dashboardPayload.billing.payment_url,
+    provider: input.dashboardPayload.billing.provider,
+    provider_payment_id: providerPaymentId,
+    provider_customer_id: input.dashboardPayload.billing.provider_customer_id,
+    amount_paid_cents: input.dashboardPayload.billing.amount_paid_cents,
+    paid_at: input.dashboardPayload.billing.paid_at,
+  });
+}
+
+function paymentQuoteStatusFromBillingStatus(
+  status: BillingInvoiceStatus,
+): "link_created" | "paid" | "void" | "uncollectible" | "unavailable" {
+  if (status === "open") {
+    return "link_created";
+  }
+  if (status === "paid" || status === "void" || status === "uncollectible") {
+    return status;
+  }
+  return "unavailable";
 }
 
 export function verifyStripeWebhookSignature(input: {
@@ -199,6 +288,7 @@ function createDashboardPayloadFromInvoice(input: {
     patient: {
       patient_id: requiredMetadata(input.metadata, "patient_id"),
       display_name: requiredMetadata(input.metadata, "patient_display_name"),
+      preferred_contact_method: readContactChannel(input.metadata),
       recipient: {
         phone_e164: optionalMetadata(input.metadata, "patient_phone_e164"),
         email: optionalMetadata(input.metadata, "patient_email"),
@@ -242,6 +332,236 @@ function createDashboardPayloadFromInvoice(input: {
   }
 
   return parsed.data;
+}
+
+async function maybeSendPaymentConfirmation(input: {
+  dashboardPayload: CopayDashboardPayload;
+  metadata: Record<string, string>;
+  eventId?: string;
+  processedWebhookIds?: Set<string>;
+  deliveryProvider?: DeliveryProvider;
+  now?: () => Date;
+  createResultId?: () => string;
+}): Promise<PaymentConfirmationDeliveryResult | undefined> {
+  if (
+    input.dashboardPayload.event_type !== "copay_invoice_paid" ||
+    input.dashboardPayload.billing.status !== "paid"
+  ) {
+    return undefined;
+  }
+
+  const invoiceId = input.dashboardPayload.billing.provider_invoice_id;
+  const idempotencyKey = `${
+    invoiceId ?? input.eventId ?? input.dashboardPayload.billing.invoice_id
+  }:payment_confirmation`;
+  const confirmationDedupeKey = `payment_confirmation:${idempotencyKey}`;
+  if (input.processedWebhookIds?.has(confirmationDedupeKey)) {
+    return {
+      result_id: createPaymentConfirmationResultId(input.createResultId),
+      channel: input.dashboardPayload.patient.preferred_contact_method ?? "sms",
+      status: "skipped",
+      idempotency_key: idempotencyKey,
+      error_code: "duplicate_payment_confirmation",
+      error_message: "Payment confirmation already processed for this invoice",
+    };
+  }
+  const channels = resolvePaymentConfirmationChannels(input.dashboardPayload);
+  if (channels.length === 0) {
+    return {
+      result_id: createPaymentConfirmationResultId(input.createResultId),
+      channel: input.dashboardPayload.patient.recipient?.email
+        ? "email"
+        : "sms",
+      status: "skipped",
+      idempotency_key: idempotencyKey,
+      error_code: "missing_contact_channel",
+      error_message:
+        "Payment confirmation requires a selected contact channel with matching contact details",
+    };
+  }
+
+  if (!input.deliveryProvider) {
+    return {
+      result_id: createPaymentConfirmationResultId(input.createResultId),
+      channel: channels[0] ?? "sms",
+      status: "skipped",
+      idempotency_key: idempotencyKey,
+      error_code: "missing_delivery_provider",
+      error_message: "Payment confirmation delivery provider is not configured",
+    };
+  }
+
+  let lastFailure: PaymentConfirmationDeliveryResult | undefined;
+  const preferredChannel = channels[0];
+  for (const channel of channels) {
+    const delivery = await sendPaymentConfirmationOnChannel({
+      dashboardPayload: input.dashboardPayload,
+      metadata: input.metadata,
+      deliveryProvider: input.deliveryProvider,
+      channel,
+      idempotencyKey,
+      now: input.now,
+      createResultId: input.createResultId,
+      fallbackFromChannel:
+        channel !== preferredChannel ? preferredChannel : undefined,
+    });
+
+    if (delivery.status === "sent") {
+      input.processedWebhookIds?.add(confirmationDedupeKey);
+      return delivery;
+    }
+
+    lastFailure = delivery;
+  }
+
+  return lastFailure;
+}
+
+async function sendPaymentConfirmationOnChannel(input: {
+  dashboardPayload: CopayDashboardPayload;
+  metadata: Record<string, string>;
+  deliveryProvider: DeliveryProvider;
+  channel: FollowUpChannel;
+  idempotencyKey: string;
+  now?: () => Date;
+  createResultId?: () => string;
+  fallbackFromChannel?: FollowUpChannel;
+}): Promise<PaymentConfirmationDeliveryResult> {
+  const message = renderPaymentConfirmationMessage(
+    {
+      patient_display_name: input.dashboardPayload.patient.display_name,
+      clinic_name: optionalMetadata(input.metadata, "clinic_name"),
+      provider_name: input.dashboardPayload.appointment.provider_name,
+      start_display: input.dashboardPayload.appointment.start_display,
+      amount_paid_cents: input.dashboardPayload.billing.amount_paid_cents,
+      payment_url: input.dashboardPayload.billing.payment_url,
+      language: readLanguage(input.metadata),
+    },
+    input.channel,
+  );
+  const providerName =
+    input.deliveryProvider.providerForChannel?.(input.channel) ??
+    input.deliveryProvider.name;
+  const createdAt = (input.now?.() ?? new Date()).toISOString();
+
+  try {
+    const delivery =
+      input.channel === "sms"
+        ? await input.deliveryProvider.sendSms({
+            to_number:
+              input.dashboardPayload.patient.recipient?.phone_e164 ?? "",
+            message,
+            idempotency_key: input.idempotencyKey,
+          })
+        : await input.deliveryProvider.sendEmail({
+            to_email: input.dashboardPayload.patient.recipient?.email ?? "",
+            message,
+            idempotency_key: input.idempotencyKey,
+          });
+
+    return {
+      result_id: createPaymentConfirmationResultId(input.createResultId),
+      channel: input.channel,
+      status: "sent",
+      provider: delivery.provider,
+      provider_message_id: delivery.provider_message_id,
+      idempotency_key: input.idempotencyKey,
+      fallback_from_channel: input.fallbackFromChannel,
+      sent_at: createdAt,
+    };
+  } catch (error) {
+    return {
+      result_id: createPaymentConfirmationResultId(input.createResultId),
+      channel: input.channel,
+      status: "failed",
+      provider: providerName,
+      idempotency_key: input.idempotencyKey,
+      fallback_from_channel: input.fallbackFromChannel,
+      error_code: "provider_error",
+      error_message:
+        error instanceof Error ? error.message : "Payment confirmation failed",
+    };
+  }
+}
+
+function withConfirmationDelivery(
+  dashboardPayload: CopayDashboardPayload,
+  delivery: PaymentConfirmationDeliveryResult,
+): CopayDashboardPayload {
+  const payload: CopayDashboardPayload = {
+    ...dashboardPayload,
+    delivery: {
+      result_id: delivery.result_id,
+      channel: delivery.channel,
+      status: "sent",
+      provider: delivery.provider ?? "mock",
+      provider_message_id: delivery.provider_message_id,
+      idempotency_key: delivery.idempotency_key,
+      sent_at: delivery.sent_at,
+    },
+  };
+  const parsed = CopayDashboardPayloadSchema.safeParse(payload);
+  if (!parsed.success) {
+    throw new StripeWebhookValidationError(parsed.error.message);
+  }
+  return parsed.data;
+}
+
+function resolvePaymentConfirmationChannels(
+  payload: CopayDashboardPayload,
+): FollowUpChannel[] {
+  const channel = payload.patient.preferred_contact_method;
+  const recipient = payload.patient.recipient;
+
+  const channels: FollowUpChannel[] = [];
+  const addChannel = (candidate: FollowUpChannel): void => {
+    if (channels.includes(candidate)) {
+      return;
+    }
+    if (candidate === "sms" && recipient?.phone_e164) {
+      channels.push("sms");
+    }
+    if (candidate === "email" && recipient?.email) {
+      channels.push("email");
+    }
+  };
+
+  if (channel) {
+    addChannel(channel);
+    addChannel(channel === "sms" ? "email" : "sms");
+  } else {
+    addChannel("sms");
+    addChannel("email");
+  }
+
+  return channels;
+}
+
+function stripeRetryStatusForConfirmation(
+  delivery: PaymentConfirmationDeliveryResult | undefined,
+): number | undefined {
+  return delivery?.status === "failed" && delivery.error_code === "provider_error"
+    ? 503
+    : undefined;
+}
+
+function readContactChannel(
+  metadata: Record<string, string>,
+): FollowUpChannel | undefined {
+  const channel = metadata.contact_channel;
+  return channel === "sms" || channel === "email" ? channel : undefined;
+}
+
+function readLanguage(
+  metadata: Record<string, string>,
+): "en" | "zh-CN" {
+  return metadata.language === "zh-CN" ? "zh-CN" : "en";
+}
+
+function createPaymentConfirmationResultId(
+  createResultId?: () => string,
+): string {
+  return createResultId?.() ?? `pcr_${Date.now()}`;
 }
 
 function mapStripeInvoiceStatus(

@@ -86,6 +86,8 @@ export const PaymentQuoteRequestSchema = z
     call_id: z.string().min(1).optional(),
     patient_id: z.string().min(1),
     patient_display_name: z.string().min(1),
+    contact_channel: FollowUpChannelSchema.optional(),
+    language: FollowUpLanguageSchema.optional(),
     recipient: FollowUpRecipientSchema,
     clinic: FollowUpClinicSchema.optional(),
     appointment: FollowUpAppointmentSchema.extend({

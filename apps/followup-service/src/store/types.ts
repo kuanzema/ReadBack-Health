@@ -22,4 +22,8 @@ export type FollowUpStore = {
   getPaymentQuoteByKey(
     idempotencyKey: string,
   ): Promise<PaymentQuote | undefined>;
+  updatePaymentQuoteByProviderPaymentId?(
+    providerPaymentId: string,
+    patch: Partial<PaymentQuote>,
+  ): Promise<PaymentQuote | undefined>;
 };

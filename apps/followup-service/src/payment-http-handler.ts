@@ -1,5 +1,6 @@
 import {
   FollowUpRequestSchema,
+  type BillingInvoiceStatus,
   type CopayDashboardPayload,
   type FollowUpRequest,
   type FollowUpResult,
@@ -17,6 +18,7 @@ import {
 } from "./payment-service";
 import type { PaymentProvider } from "./payments/types";
 import type { DeliveryProvider } from "./providers/types";
+import { resolveFollowUpChannel } from "./channel-router";
 import type { FollowUpStore } from "./store/types";
 
 export type PaymentQuoteHttpDependencies = Omit<
@@ -123,6 +125,8 @@ export async function handleCopayFollowUpHttpRequest(
       call_id: followUpRequest.data.call_id,
       patient_id: followUpRequest.data.patient_id,
       patient_display_name: followUpRequest.data.patient_display_name,
+      contact_channel: resolveFollowUpChannel(followUpRequest.data).channel,
+      language: followUpRequest.data.language,
       recipient: followUpRequest.data.recipient,
       clinic: followUpRequest.data.clinic,
       appointment: {
@@ -141,6 +145,19 @@ export async function handleCopayFollowUpHttpRequest(
 
   if (quote.status === "unavailable" || !quote.payment_url) {
     return jsonResponse({ quote }, { status: 502 });
+  }
+  if (!isPayableQuote(quote)) {
+    return jsonResponse(
+      {
+        quote,
+        skipped_reason: "invoice_not_payable",
+        dashboard_payload: createCopayStatusDashboardPayload(
+          followUpRequest.data,
+          quote,
+        ),
+      },
+      { status: 200 },
+    );
   }
 
   try {
@@ -175,6 +192,14 @@ export async function handleCopayFollowUpHttpRequest(
   }
 }
 
+function isPayableQuote(quote: PaymentQuote): boolean {
+  return (
+    quote.status === "link_created" &&
+    quote.payment_status === "open" &&
+    Boolean(quote.payment_url)
+  );
+}
+
 function toSendFollowUpDependencies(
   dependencies: CopayFollowUpHttpDependencies,
 ): SendFollowUpDependencies {
@@ -183,6 +208,45 @@ function toSendFollowUpDependencies(
     store: dependencies.store,
     now: dependencies.now,
     createResultId: dependencies.createResultId,
+  };
+}
+
+function createCopayStatusDashboardPayload(
+  request: FollowUpRequest,
+  quote: PaymentQuote,
+): CopayDashboardPayload {
+  const status = billingStatusFromQuote(quote);
+  return {
+    event_type:
+      status === "paid" ? "copay_invoice_paid" : "copay_invoice_updated",
+    call_id: request.call_id,
+    patient: {
+      patient_id: request.patient_id,
+      display_name: request.patient_display_name,
+      preferred_contact_method: request.preferred_contact_method,
+      recipient: request.recipient,
+    },
+    appointment: {
+      appointment_id: request.appointment.appointment_id,
+      provider_name: request.appointment.provider_name,
+      location_name: request.appointment.location_name,
+      start_at: request.appointment.start_at,
+      start_display: request.appointment.start_display,
+    },
+    billing: {
+      invoice_id: quote.payment_quote_id,
+      invoice_type: "copay",
+      amount_due_cents: quote.copay_cents,
+      amount_paid_cents: quote.amount_paid_cents ?? 0,
+      currency: quote.currency,
+      status,
+      payment_url: quote.payment_url,
+      provider: quote.provider,
+      provider_invoice_id: quote.provider_payment_id,
+      provider_customer_id: quote.provider_customer_id,
+      created_at: quote.created_at,
+      paid_at: quote.paid_at,
+    },
   };
 }
 
@@ -211,9 +275,9 @@ function createCopayDashboardPayload(
       invoice_id: quote.payment_quote_id,
       invoice_type: "copay",
       amount_due_cents: quote.copay_cents,
-      amount_paid_cents: 0,
+      amount_paid_cents: quote.amount_paid_cents ?? 0,
       currency: quote.currency,
-      status: quote.status === "link_created" ? "open" : "unavailable",
+      status: billingStatusFromQuote(quote),
       payment_url: quote.payment_url,
       provider: quote.provider,
       provider_invoice_id: quote.provider_payment_id,
@@ -230,6 +294,19 @@ function createCopayDashboardPayload(
       sent_at: result.sent_at,
     },
   };
+}
+
+function billingStatusFromQuote(quote: PaymentQuote): BillingInvoiceStatus {
+  if (quote.payment_status) {
+    return quote.payment_status;
+  }
+  if (quote.status === "paid" || quote.status === "void") {
+    return quote.status;
+  }
+  if (quote.status === "uncollectible") {
+    return "uncollectible";
+  }
+  return quote.status === "link_created" ? "open" : "unavailable";
 }
 
 async function readJsonBody(

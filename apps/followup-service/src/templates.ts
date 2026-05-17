@@ -1,4 +1,8 @@
-import type { FollowUpChannel, FollowUpRequest } from "@readback/contracts";
+import type {
+  FollowUpChannel,
+  FollowUpLanguage,
+  FollowUpRequest,
+} from "@readback/contracts";
 
 export type FollowUpMessage = {
   subject?: string;
@@ -37,6 +41,94 @@ export function renderFollowUpMessage(
   return request.language === "zh-CN"
     ? renderChineseAppointmentConfirmation(request, channel)
     : renderEnglishAppointmentConfirmation(request, channel);
+}
+
+export type PaymentConfirmationMessageInput = {
+  patient_display_name: string;
+  clinic_name?: string;
+  provider_name: string;
+  start_display: string;
+  amount_paid_cents: number;
+  payment_url?: string;
+  language: FollowUpLanguage;
+};
+
+export function renderPaymentConfirmationMessage(
+  input: PaymentConfirmationMessageInput,
+  channel: FollowUpChannel,
+): FollowUpMessage {
+  return input.language === "zh-CN"
+    ? renderChinesePaymentConfirmation(input, channel)
+    : renderEnglishPaymentConfirmation(input, channel);
+}
+
+function renderEnglishPaymentConfirmation(
+  input: PaymentConfirmationMessageInput,
+  channel: FollowUpChannel,
+): FollowUpMessage {
+  const amount = formatUsd(input.amount_paid_cents);
+  const clinicName = input.clinic_name ?? "Readback Health";
+  const receiptLine = input.payment_url
+    ? ` Receipt/details: ${input.payment_url}`
+    : "";
+  const smsText = `${clinicName}: Payment received for your ${amount} copay for your appointment with ${input.provider_name} on ${input.start_display}.${receiptLine}`;
+
+  if (channel === "sms") {
+    return { text: smsText };
+  }
+
+  const emailText = [
+    `Hi ${input.patient_display_name},`,
+    "",
+    `Payment received for your ${amount} copay for your appointment with ${input.provider_name} on ${input.start_display}.`,
+    input.payment_url ? `Receipt/details: ${input.payment_url}` : undefined,
+    "",
+    "Thank you,",
+    clinicName,
+  ]
+    .filter((line) => line !== undefined)
+    .join("\n");
+
+  return {
+    subject: `Payment Confirmation - ${amount} copay`,
+    text: emailText,
+    html: paragraphsToHtml(emailText),
+  };
+}
+
+function renderChinesePaymentConfirmation(
+  input: PaymentConfirmationMessageInput,
+  channel: FollowUpChannel,
+): FollowUpMessage {
+  const amount = formatUsd(input.amount_paid_cents);
+  const clinicName = input.clinic_name ?? "Readback Health";
+  const receiptLine = input.payment_url
+    ? `收据/详情：${input.payment_url}`
+    : "";
+  const smsText = `${clinicName}: 已收到您 ${amount} 的自付额付款，预约：${input.provider_name}，${input.start_display}。${receiptLine}`;
+
+  if (channel === "sms") {
+    return { text: smsText };
+  }
+
+  const emailText = [
+    `${input.patient_display_name} 您好，`,
+    "",
+    `已收到您 ${amount} 的自付额付款。`,
+    `预约：${input.provider_name}，${input.start_display}。`,
+    input.payment_url ? `收据/详情：${input.payment_url}` : undefined,
+    "",
+    "谢谢，",
+    clinicName,
+  ]
+    .filter((line) => line !== undefined)
+    .join("\n");
+
+  return {
+    subject: `付款确认 - ${amount} 自付额`,
+    text: emailText,
+    html: paragraphsToHtml(emailText),
+  };
 }
 
 function renderEnglishAppointmentConfirmation(

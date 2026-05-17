@@ -150,7 +150,10 @@ export async function handleFollowUpServerRequest(
     response = await handleStripeWebhookRequest(request, {
       secret: dependencies.env.STRIPE_WEBHOOK_SECRET,
       processedWebhookIds: dependencies.processedStripeWebhookIds,
+      deliveryProvider: dependencies.provider,
+      store: dependencies.store,
       now: dependencies.now,
+      createResultId: dependencies.createResultId,
     });
   } else {
     response = jsonResponse(

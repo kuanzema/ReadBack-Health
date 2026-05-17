@@ -1,5 +1,6 @@
 import {
   PaymentQuoteRequestSchema,
+  type PaymentQuoteStatus,
   type PaymentQuote,
 } from "@readback/contracts";
 import { createPaymentQuoteIdempotencyKeyFromRequest } from "./payments/idempotency";
@@ -37,7 +38,11 @@ export async function createPaymentQuote(
     claim.existingQuote &&
     claim.existingQuote.status !== "unavailable"
   ) {
-    return claim.existingQuote;
+    return refreshExistingQuote({
+      quote: claim.existingQuote,
+      idempotencyKey,
+      dependencies,
+    });
   }
 
   const createdAt = (dependencies.now?.() ?? new Date()).toISOString();
@@ -53,6 +58,8 @@ export async function createPaymentQuote(
       call_id: request.call_id,
       patient_id: request.patient_id,
       patient_display_name: request.patient_display_name,
+      contact_channel: request.contact_channel,
+      language: request.language,
       recipient: request.recipient,
       clinic: request.clinic,
       appointment: request.appointment,
@@ -94,6 +101,88 @@ export async function createPaymentQuote(
     await dependencies.store.savePaymentQuote(idempotencyKey, quote);
     return quote;
   }
+}
+
+async function refreshExistingQuote(input: {
+  quote: PaymentQuote;
+  idempotencyKey: string;
+  dependencies: CreatePaymentQuoteDependencies;
+}): Promise<PaymentQuote> {
+  if (
+    !input.quote.provider_payment_id ||
+    !input.dependencies.provider.retrieveCopayInvoice
+  ) {
+    return input.quote;
+  }
+
+  try {
+    const status = await input.dependencies.provider.retrieveCopayInvoice(
+      input.quote.provider_payment_id,
+    );
+    const amountMismatch =
+      status.amount_due_cents !== input.quote.copay_cents;
+    const quoteStatus = amountMismatch
+      ? "unavailable"
+      : paymentQuoteStatusFromInvoiceStatus(status);
+    const updatedQuote: PaymentQuote = {
+      ...input.quote,
+      status: quoteStatus,
+      payment_status: status.status,
+      payment_url: status.payment_url ?? input.quote.payment_url,
+      provider: status.provider,
+      provider_payment_id: status.provider_payment_id,
+      provider_customer_id:
+        status.provider_customer_id ?? input.quote.provider_customer_id,
+      amount_paid_cents: status.amount_paid_cents,
+      paid_at: status.status === "paid" ? status.paid_at : undefined,
+      error_code: amountMismatch
+        ? "payment_provider_amount_mismatch"
+        : undefined,
+      error_message: amountMismatch
+        ? `Stripe invoice amount mismatch: expected ${input.quote.copay_cents}, got ${status.amount_due_cents}`
+        : undefined,
+    };
+    await input.dependencies.store.savePaymentQuote(
+      input.idempotencyKey,
+      updatedQuote,
+    );
+    return updatedQuote;
+  } catch (error) {
+    const unavailableQuote: PaymentQuote = {
+      ...input.quote,
+      status: "unavailable",
+      payment_status: "unavailable",
+      error_code: "payment_provider_status_error",
+      error_message:
+        error instanceof Error ? error.message : "Payment status refresh failed",
+    };
+    await input.dependencies.store.savePaymentQuote(
+      input.idempotencyKey,
+      unavailableQuote,
+    );
+    return unavailableQuote;
+  }
+}
+
+function paymentQuoteStatusFromInvoiceStatus(status: {
+  status: PaymentQuote["payment_status"];
+  amount_remaining_cents: number;
+  payment_url?: string;
+}): PaymentQuoteStatus {
+  if (
+    status.status === "open" &&
+    status.amount_remaining_cents > 0 &&
+    status.payment_url
+  ) {
+    return "link_created";
+  }
+  if (status.status === "paid") {
+    return "paid";
+  }
+  if (status.status === "void" || status.status === "uncollectible") {
+    return status.status;
+  }
+  return "unavailable";
 }
 
 function defaultPaymentQuoteId(): string {

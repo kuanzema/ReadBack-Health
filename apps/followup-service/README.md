@@ -20,7 +20,7 @@ Copay invoice path:
 2. `POST /payments/copay/followup` creates the copay invoice, attaches the quote to the follow-up request, and sends the SMS/email with the Stripe hosted invoice link.
 3. The response includes `dashboard_payload`, which Jonathan can pass directly into the dashboard billing panel.
 4. The patient opens the SMS link on Stripe's hosted invoice page and pays there.
-5. `POST /webhooks/stripe` accepts Stripe invoice events and returns a paid/updated `dashboard_payload` for the dashboard event stream.
+5. `POST /webhooks/stripe` accepts Stripe invoice events, returns a paid/updated `dashboard_payload`, and sends a payment-success confirmation through the selected contact method when a copay invoice is paid.
 6. `FOLLOWUP_PAYMENT_PROVIDER=mock` uses a stable demo URL. `FOLLOWUP_PAYMENT_PROVIDER=stripe` uses Stripe test mode and rejects live secret keys by default.
 
 Demo Stripe setup:
@@ -126,7 +126,17 @@ Stripe paid webhook handoff shape:
       "provider": "stripe",
       "provider_invoice_id": "in_test_123",
       "paid_at": "2026-05-17T16:08:10.000Z"
+    },
+    "delivery": {
+      "channel": "sms",
+      "status": "sent",
+      "provider": "mock"
     }
+  },
+  "confirmation_delivery": {
+    "channel": "sms",
+    "status": "sent",
+    "provider": "mock"
   }
 }
 ```

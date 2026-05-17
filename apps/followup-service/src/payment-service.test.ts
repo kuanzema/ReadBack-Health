@@ -65,6 +65,65 @@ describe("createPaymentQuote", () => {
     expect(attempts).toBe(1);
   });
 
+  it("refreshes an existing Stripe quote before reusing the payment link", async () => {
+    let attempts = 0;
+    let refreshes = 0;
+    const store = new MemoryFollowUpStore();
+    const provider: PaymentProvider = {
+      name: "stripe",
+      async createCopayInvoice() {
+        attempts += 1;
+        return {
+          provider: "stripe",
+          provider_payment_id: "in_test_paid",
+          provider_customer_id: "cus_test_paid",
+          payment_url: "https://invoice.stripe.com/i/test_open",
+        };
+      },
+      async retrieveCopayInvoice() {
+        refreshes += 1;
+        return {
+          provider: "stripe",
+          provider_payment_id: "in_test_paid",
+          provider_customer_id: "cus_test_paid",
+          status: "paid",
+          amount_due_cents: 2500,
+          amount_paid_cents: 2500,
+          amount_remaining_cents: 0,
+          payment_url: "https://invoice.stripe.com/i/test_paid",
+          paid_at: "2026-05-17T16:20:00.000Z",
+        };
+      },
+    };
+
+    const first = await createPaymentQuote(paymentQuoteRequest, {
+      provider,
+      store,
+      now: fixedNow,
+      createPaymentQuoteId: () => "pq_test_1",
+    });
+    const second = await createPaymentQuote(paymentQuoteRequest, {
+      provider,
+      store,
+      now: fixedNow,
+      createPaymentQuoteId: () => "pq_test_2",
+    });
+
+    expect(first.status).toBe("link_created");
+    expect(second).toMatchObject({
+      payment_quote_id: "pq_test_1",
+      status: "paid",
+      payment_status: "paid",
+      amount_paid_cents: 2500,
+      paid_at: "2026-05-17T16:20:00.000Z",
+    });
+    expect(attempts).toBe(1);
+    expect(refreshes).toBe(1);
+    await expect(
+      store.getPaymentQuoteByKey("pat_emily_carter:appt_123:copay:2500:USD"),
+    ).resolves.toMatchObject({ status: "paid" });
+  });
+
   it("returns an unavailable quote when the payment provider fails", async () => {
     const provider: PaymentProvider = {
       name: "stripe",

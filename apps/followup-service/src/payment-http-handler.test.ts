@@ -108,7 +108,9 @@ describe("payment HTTP handlers", () => {
       {
         paymentProvider: {
           name: "stripe",
-          async createCopayInvoice() {
+          async createCopayInvoice(input) {
+            expect(input.contact_channel).toBe("sms");
+            expect(input.language).toBe("zh-CN");
             return {
               provider: "stripe",
               provider_payment_id: "in_test_123",
@@ -141,6 +143,84 @@ describe("payment HTTP handlers", () => {
     expect(sentMessage).toContain(stripePaymentUrl);
     expect(sentMessage).toContain("安全付款链接");
     expect(sentMessage).not.toContain("https://pay.test");
+  });
+
+  it("does not send a reused Stripe invoice link after Stripe reports it paid", async () => {
+    const deliveryProvider = new MockDeliveryProvider();
+    const store = new MemoryFollowUpStore();
+    const stripePaymentUrl =
+      "https://invoice.stripe.com/i/acct_test/test_invoice_paid?s=ap";
+    const paymentProvider = {
+      name: "stripe" as const,
+      async createCopayInvoice() {
+        return {
+          provider: "stripe" as const,
+          provider_payment_id: "in_test_paid_reuse",
+          provider_customer_id: "cus_test_paid_reuse",
+          payment_url: stripePaymentUrl,
+        };
+      },
+      async retrieveCopayInvoice() {
+        return {
+          provider: "stripe" as const,
+          provider_payment_id: "in_test_paid_reuse",
+          provider_customer_id: "cus_test_paid_reuse",
+          status: "paid" as const,
+          amount_due_cents: 2500,
+          amount_paid_cents: 2500,
+          amount_remaining_cents: 0,
+          payment_url: stripePaymentUrl,
+          paid_at: "2026-05-17T16:20:00.000Z",
+        };
+      },
+    };
+
+    const first = await handleCopayFollowUpHttpRequest(
+      jsonPost("https://followup.local/payments/copay/followup", smsRequest),
+      {
+        paymentProvider,
+        deliveryProvider,
+        store,
+        now: () => new Date("2026-05-17T16:04:10.000Z"),
+        createPaymentQuoteId: () => "pq_paid_reuse",
+        createResultId: () => "fur_paid_reuse_1",
+      },
+    );
+    const second = await handleCopayFollowUpHttpRequest(
+      jsonPost("https://followup.local/payments/copay/followup", {
+        ...smsRequest,
+        call_id: "call_paid_reuse_second",
+      }),
+      {
+        paymentProvider,
+        deliveryProvider,
+        store,
+        now: () => new Date("2026-05-17T16:05:10.000Z"),
+        createPaymentQuoteId: () => "pq_should_not_create",
+        createResultId: () => "fur_should_not_send",
+      },
+    );
+
+    const secondBody = await second.json();
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(deliveryProvider.sent).toHaveLength(1);
+    expect(secondBody).toMatchObject({
+      skipped_reason: "invoice_not_payable",
+      quote: {
+        payment_quote_id: "pq_paid_reuse",
+        status: "paid",
+        payment_status: "paid",
+      },
+      dashboard_payload: {
+        event_type: "copay_invoice_paid",
+        billing: {
+          status: "paid",
+          amount_paid_cents: 2500,
+          provider_invoice_id: "in_test_paid_reuse",
+        },
+      },
+    });
   });
 
   it("does not send a follow-up when the copay link cannot be created", async () => {
