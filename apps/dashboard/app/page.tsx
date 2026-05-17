@@ -6,7 +6,7 @@ import { LiveContext } from "@/components/workbench/live-context";
 import { MemoryCard } from "@/components/workbench/memory-card";
 import { MemoryCardSkeleton } from "@/components/workbench/memory-card-skeleton";
 import { PatientProfile } from "@/components/workbench/patient-profile";
-import { PatientQueue } from "@/components/workbench/patient-queue";
+import { PatientQueueLive } from "@/components/workbench/patient-queue-live";
 import { TranscriptPanel } from "@/components/workbench/transcript-panel";
 import { WorkbenchShell } from "@/components/workbench/workbench-shell";
 import { CallSessionProvider } from "@/lib/call-session";
@@ -17,18 +17,19 @@ interface PageProps {
 }
 
 export default async function Workbench({ searchParams }: PageProps) {
-  const queue = getCallQueue();
+  const queue = await getCallQueue();
   const { patient: requested } = await searchParams;
   const selectedId = requested ?? queue[0]?.patientId;
-  const patient = selectedId ? getPatient(selectedId) : undefined;
+  const patient = selectedId ? await getPatient(selectedId) : undefined;
 
   const task = queue.find((t) => t.patientId === selectedId);
+  const totalPatientCount = patient ? 0 : (await getAllPatients()).length;
 
   return (
     <CallSessionProvider>
       <main className="h-full overflow-hidden bg-background">
         <WorkbenchShell
-          queue={<PatientQueue tasks={queue} selectedId={selectedId} />}
+          queue={<PatientQueueLive initialTasks={queue} selectedId={selectedId} />}
           main={
             <section className="h-full overflow-y-auto">
               {patient ? (
@@ -46,7 +47,7 @@ export default async function Workbench({ searchParams }: PageProps) {
                   </div>
                 </div>
               ) : (
-                <EmptyState patientCount={getAllPatients().length} />
+                <EmptyState patientCount={totalPatientCount} />
               )}
             </section>
           }

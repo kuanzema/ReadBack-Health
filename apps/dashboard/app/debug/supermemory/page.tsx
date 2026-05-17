@@ -5,8 +5,8 @@ export const metadata = {
   title: "Supermemory Debug · CareOps",
 };
 
-export default function DebugPage() {
-  const patients = getAllPatients().map((p) => ({
+export default async function DebugPage() {
+  const patients = (await getAllPatients()).map((p) => ({
     id: p.id,
     name: `${p.demographics.firstName} ${p.demographics.lastName}`,
   }));

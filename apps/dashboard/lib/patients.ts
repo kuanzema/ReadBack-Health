@@ -3,7 +3,13 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { CallTask, Patient } from "./types";
+import {
+  listCrowdPatients,
+  rowToCallTask,
+  rowToPatient,
+  type CrowdPatientRow,
+} from "@/lib/patient-store";
+import type { CallTask, Patient } from "@/lib/types";
 
 interface PatientsFile {
   _meta: {
@@ -24,22 +30,64 @@ function load(): PatientsFile {
   return cache;
 }
 
-export function getAllPatients(): Patient[] {
+/** Pre-seeded demo patients (10 rows from data/patients.json). */
+export function getSeedPatients(): Patient[] {
   return load().patients;
 }
 
-export function getPatient(id: string): Patient | undefined {
+/** Pre-seeded demo patient by id. */
+export function getSeedPatient(id: string): Patient | undefined {
   return load().patients.find((p) => p.id === id);
 }
 
 /**
- * Derive a fake call task for each patient based on their chart. Until Supabase
- * is wired up in Phase 2, this lets the queue feel real on first render.
+ * All patients — seed (JSON) + crowd intakes (Supabase). Async because crowd
+ * data lives in Supabase and may grow during the demo as callers register.
  */
-export function getCallQueue(): CallTask[] {
-  return load().patients.map(deriveTask);
+export async function getAllPatients(): Promise<Patient[]> {
+  let crowd: CrowdPatientRow[] = [];
+  try {
+    crowd = await listCrowdPatients();
+  } catch (err) {
+    // Don't crash the dashboard if Supabase is unavailable during a demo —
+    // we still want the seed patients to render.
+    console.warn("[patients] listCrowdPatients failed, returning seed-only:", err);
+  }
+
+  return [...crowd.map(rowToPatient), ...getSeedPatients()];
 }
 
+export async function getPatient(id: string): Promise<Patient | undefined> {
+  // Hot path: seed patients are always in memory.
+  const seed = getSeedPatient(id);
+  if (seed) return seed;
+
+  // Crowd patients: look them up in the merged list.
+  const all = await getAllPatients();
+  return all.find((p) => p.id === id);
+}
+
+/**
+ * Build the left-rail call queue. Crowd intakes appear at the top (most recent
+ * first), then the original 10 seeded tasks. Each crowd row gets a "New patient
+ * intake" task type via {@link rowToCallTask}.
+ */
+export async function getCallQueue(): Promise<CallTask[]> {
+  let crowd: CrowdPatientRow[] = [];
+  try {
+    crowd = await listCrowdPatients();
+  } catch (err) {
+    console.warn("[patients] listCrowdPatients failed, returning seed-only queue:", err);
+  }
+
+  const seedTasks = load().patients.map(deriveTask);
+  return [...crowd.map(rowToCallTask), ...seedTasks];
+}
+
+/**
+ * Derive a fake call task for each seeded patient based on their chart. Crowd
+ * intakes use {@link rowToCallTask} instead — no chart yet.
+ */
 export function deriveTask(p: Patient): CallTask {
   const language = p.demographics.preferredLanguage;
   const conditions = p.problemList.map((c) => c.condition.toLowerCase());

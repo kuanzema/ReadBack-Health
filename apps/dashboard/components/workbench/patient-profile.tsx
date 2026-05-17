@@ -1,3 +1,4 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -16,11 +17,19 @@ export function PatientProfile({ patient }: PatientProfileProps) {
     <Card className="overflow-hidden">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <CardTitle className="text-xl">{fullName}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {patient.mrn} &middot; DOB {formatDate(demographics.dateOfBirth)} &middot; {demographics.age}y &middot; {demographics.sex}
-            </p>
+          <div className="flex items-start gap-3">
+            <Avatar className="size-14">
+              <AvatarImage src={`/api/patient-avatar/${patient.id}`} alt="" />
+              <AvatarFallback className="text-base">
+                {(demographics.firstName[0] ?? "") + (demographics.lastName[0] ?? "")}
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <CardTitle className="text-xl">{fullName}</CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {patient.mrn} &middot; DOB {formatDate(demographics.dateOfBirth)} &middot; {demographics.age}y &middot; {demographics.sex}
+              </p>
+            </div>
           </div>
           <div className="flex shrink-0 flex-wrap gap-1.5">
             <Badge variant="outline">{demographics.preferredLanguage}</Badge>

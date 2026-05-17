@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatPhone, initials } from "@/lib/format";
@@ -69,6 +69,7 @@ export function CallControls({ patient, taskId }: CallControlsProps) {
             name reads as the primary heading without a badge interrupting it. */}
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <Avatar>
+            <AvatarImage src={`/api/patient-avatar/${patient.id}`} alt="" />
             <AvatarFallback className="bg-[var(--brand-soft)] text-[11px] font-medium text-[var(--brand-deep)] dark:bg-[var(--brand)]/15 dark:text-[var(--brand)]">
               {initials(patient.demographics.firstName, patient.demographics.lastName)}
             </AvatarFallback>
