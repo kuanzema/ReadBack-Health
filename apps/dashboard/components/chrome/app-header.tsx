@@ -10,7 +10,8 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { getAllPatients, deriveTask } from "@/lib/patients";
 
-export function AppHeader() {
+export async function AppHeader() {
+  const entries = await buildSearchEntries();
   return (
     <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-4 border-b border-border/70 bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       {/* Brand */}
@@ -30,7 +31,7 @@ export function AppHeader() {
 
       {/* Search */}
       <div className="ml-auto flex max-w-md flex-1 items-center md:ml-6">
-        <PatientSearch patients={buildSearchEntries()} />
+        <PatientSearch patients={entries} />
       </div>
 
       {/* Right cluster */}
@@ -58,8 +59,9 @@ export function AppHeader() {
   );
 }
 
-function buildSearchEntries(): PatientSearchEntry[] {
-  return getAllPatients().map((p) => ({
+async function buildSearchEntries(): Promise<PatientSearchEntry[]> {
+  const patients = await getAllPatients();
+  return patients.map((p) => ({
     id: p.id,
     name: `${p.demographics.firstName} ${p.demographics.lastName}`,
     mrn: p.mrn,

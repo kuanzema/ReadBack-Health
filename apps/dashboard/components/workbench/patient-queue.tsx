@@ -1,13 +1,26 @@
 import Link from "next/link";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { QueueStatusBadge } from "@/components/workbench/queue-status-badge";
 import type { CallTask } from "@/lib/types";
 
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
+}
+
 interface PatientQueueProps {
   tasks: CallTask[];
   selectedId?: string;
+  /** IDs of patients that were intaked within the last ~30s — render with a "New" badge + fade-in. */
+  newPatientIds?: ReadonlySet<string>;
 }
 
 const priorityVariant: Record<CallTask["priority"], "default" | "secondary" | "destructive" | "outline"> = {
@@ -17,7 +30,7 @@ const priorityVariant: Record<CallTask["priority"], "default" | "secondary" | "d
   low: "outline",
 };
 
-export function PatientQueue({ tasks, selectedId }: PatientQueueProps) {
+export function PatientQueue({ tasks, selectedId, newPatientIds }: PatientQueueProps) {
   return (
     <aside className="flex h-full w-full min-w-0 flex-col border-r border-border/70 bg-sidebar">
       <header className="flex items-baseline justify-between border-b border-border/70 px-4 py-3">
@@ -37,8 +50,13 @@ export function PatientQueue({ tasks, selectedId }: PatientQueueProps) {
         <ul className="space-y-0.5 p-2">
           {tasks.map((task) => {
             const active = task.patientId === selectedId;
+            const isNew = newPatientIds?.has(task.patientId) ?? false;
             return (
-              <li key={task.id}>
+              <li
+                key={task.id}
+                data-new={isNew || undefined}
+                className={isNew ? "animate-in fade-in slide-in-from-top-1 duration-500" : undefined}
+              >
                 <Link
                   href={`/?patient=${task.patientId}`}
                   className={
@@ -55,8 +73,19 @@ export function PatientQueue({ tasks, selectedId }: PatientQueueProps) {
                     />
                   )}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm font-medium">{task.patientName}</span>
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Avatar size="sm">
+                        <AvatarImage src={`/api/patient-avatar/${task.patientId}`} alt="" />
+                        <AvatarFallback>{initials(task.patientName)}</AvatarFallback>
+                      </Avatar>
+                      <span className="truncate text-sm font-medium">{task.patientName}</span>
+                    </div>
                     <div className="flex shrink-0 items-center gap-1.5">
+                      {isNew && (
+                        <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 text-[10px] font-semibold uppercase tracking-wider">
+                          New
+                        </Badge>
+                      )}
                       <QueueStatusBadge patientId={task.patientId} />
                       {task.priority !== "normal" && (
                         <Badge variant={priorityVariant[task.priority]} className="text-[10px]">
@@ -65,8 +94,8 @@ export function PatientQueue({ tasks, selectedId }: PatientQueueProps) {
                       )}
                     </div>
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground">{task.taskType}</p>
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground/80">{task.hint}</p>
+                  <p className="mt-0.5 truncate pl-8 text-xs text-muted-foreground">{task.taskType}</p>
+                  <p className="mt-0.5 truncate pl-8 text-xs text-muted-foreground/80">{task.hint}</p>
                 </Link>
               </li>
             );
