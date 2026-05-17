@@ -1,9 +1,62 @@
+# OS
 .DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Env
 .env
 .env.*
 !.env.example
-.venv/
+*.env
+
+# Node / Next.js
 node_modules/
 .next/
+.next.bak/
+.next-*/
+out/
+build/
 dist/
+.turbo/
+.vercel/
+*.log
+.pnpm-debug.log
+.npm/
+.pnpm-store/
+next-env.d.ts
+
+# TypeScript
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# uv
+.uv-cache/
+
+# Beads — keep .beads/ for git (JSONL is the source of truth)
+# but ignore the local SQLite cache
+.beads/beads.db
+.beads/beads.db-journal
+.beads/beads.db-shm
+.beads/beads.db-wal
+.beads/.sync.lock
+
+# Misc
+*.pid
 coverage/
+.coverage
+htmlcov/

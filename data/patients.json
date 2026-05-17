@@ -1,0 +1,2711 @@
+{
+  "_meta": {
+    "description": "Synthetic patient records for hackathon EHR mockup. NOT real PHI. All names, IDs, and data are fictional.",
+    "generatedFor": "Hospital Hackathon EHR Demo",
+    "schemaVersion": "1.0",
+    "asOfDate": "2026-05-16",
+    "patientCount": 10
+  },
+  "patients": [
+    {
+      "id": "pt-0001",
+      "mrn": "MRN-48201",
+      "demographics": {
+        "firstName": "Harold",
+        "lastName": "Whitman",
+        "dateOfBirth": "1948-03-12",
+        "age": 78,
+        "sex": "male",
+        "gender": "male",
+        "race": "White",
+        "ethnicity": "Not Hispanic or Latino",
+        "preferredLanguage": "English",
+        "maritalStatus": "Widowed"
+      },
+      "contact": {
+        "phone": "555-0148",
+        "email": "hwhitman48@example.com",
+        "address": {
+          "street": "412 Maple Ridge Dr",
+          "city": "Pasadena",
+          "state": "CA",
+          "zip": "91101"
+        }
+      },
+      "insurance": {
+        "provider": "Medicare",
+        "memberId": "MED-7740021",
+        "groupNumber": "N/A",
+        "plan": "Part A + B",
+        "deductible": {
+          "individualAnnual": 257,
+          "metToDate": 257,
+          "currency": "USD"
+        },
+        "outOfPocketMax": {
+          "individualAnnual": null,
+          "metToDate": 1840
+        },
+        "coinsurance": "20%",
+        "copays": {
+          "primaryCareVisit": 0,
+          "specialistVisit": 0,
+          "emergencyRoom": 0,
+          "urgentCare": 0,
+          "genericRx": 4,
+          "brandRx": 47
+        }
+      },
+      "fsa": {
+        "hasAccount": false
+      },
+      "emergencyContact": {
+        "name": "Diane Whitman",
+        "relationship": "Daughter",
+        "phone": "555-0193"
+      },
+      "careTeam": {
+        "primaryCareProvider": "Dr. Anita Rao, MD",
+        "specialists": [
+          "Dr. Marcus Lin, MD (Cardiology)",
+          "Dr. Priya Shah, MD (Endocrinology)"
+        ]
+      },
+      "allergies": [
+        {
+          "substance": "Penicillin",
+          "reaction": "Hives",
+          "severity": "Moderate"
+        },
+        {
+          "substance": "Sulfa drugs",
+          "reaction": "Rash",
+          "severity": "Mild"
+        }
+      ],
+      "problemList": [
+        {
+          "condition": "Congestive heart failure (HFrEF)",
+          "icd10": "I50.22",
+          "status": "Active",
+          "onsetDate": "2021-06-04"
+        },
+        {
+          "condition": "Type 2 diabetes mellitus",
+          "icd10": "E11.9",
+          "status": "Active",
+          "onsetDate": "2014-09-18"
+        },
+        {
+          "condition": "Chronic kidney disease, stage 3",
+          "icd10": "N18.3",
+          "status": "Active",
+          "onsetDate": "2022-11-30"
+        },
+        {
+          "condition": "Atrial fibrillation",
+          "icd10": "I48.91",
+          "status": "Active",
+          "onsetDate": "2023-02-14"
+        }
+      ],
+      "medications": [
+        {
+          "name": "Furosemide",
+          "dose": "40 mg",
+          "frequency": "Twice daily",
+          "route": "Oral",
+          "prescribedFor": "CHF",
+          "startDate": "2021-06-10",
+          "status": "Active"
+        },
+        {
+          "name": "Metoprolol succinate",
+          "dose": "50 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "CHF / AFib",
+          "startDate": "2021-06-10",
+          "status": "Active"
+        },
+        {
+          "name": "Lisinopril",
+          "dose": "10 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "CHF",
+          "startDate": "2021-06-10",
+          "status": "Active"
+        },
+        {
+          "name": "Metformin",
+          "dose": "1000 mg",
+          "frequency": "Twice daily",
+          "route": "Oral",
+          "prescribedFor": "Type 2 diabetes",
+          "startDate": "2014-09-20",
+          "status": "Active"
+        },
+        {
+          "name": "Apixaban",
+          "dose": "5 mg",
+          "frequency": "Twice daily",
+          "route": "Oral",
+          "prescribedFor": "Atrial fibrillation",
+          "startDate": "2023-02-20",
+          "status": "Active"
+        },
+        {
+          "name": "Atorvastatin",
+          "dose": "40 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Hyperlipidemia",
+          "startDate": "2018-04-11",
+          "status": "Active"
+        }
+      ],
+      "vitals": {
+        "recordedDate": "2026-04-28",
+        "heightCm": 178,
+        "weightKg": 89.4,
+        "bmi": 28.2,
+        "bloodPressure": "138/84",
+        "heartRate": 72,
+        "respiratoryRate": 18,
+        "temperatureC": 36.7,
+        "oxygenSaturation": 95
+      },
+      "labResults": [
+        {
+          "test": "HbA1c",
+          "value": 7.8,
+          "unit": "%",
+          "referenceRange": "< 5.7",
+          "flag": "High",
+          "date": "2026-04-28"
+        },
+        {
+          "test": "eGFR",
+          "value": 48,
+          "unit": "mL/min/1.73m2",
+          "referenceRange": "> 60",
+          "flag": "Low",
+          "date": "2026-04-28"
+        },
+        {
+          "test": "Creatinine",
+          "value": 1.6,
+          "unit": "mg/dL",
+          "referenceRange": "0.7-1.3",
+          "flag": "High",
+          "date": "2026-04-28"
+        },
+        {
+          "test": "BNP",
+          "value": 410,
+          "unit": "pg/mL",
+          "referenceRange": "< 100",
+          "flag": "High",
+          "date": "2026-04-28"
+        },
+        {
+          "test": "Potassium",
+          "value": 4.6,
+          "unit": "mmol/L",
+          "referenceRange": "3.5-5.0",
+          "flag": "Normal",
+          "date": "2026-04-28"
+        }
+      ],
+      "encounters": [
+        {
+          "date": "2026-04-28",
+          "type": "Cardiology follow-up",
+          "provider": "Dr. Marcus Lin, MD",
+          "chiefComplaint": "Mild ankle swelling",
+          "summary": "Stable HFrEF. Diuretic dose maintained. Patient counseled on daily weights and low-sodium diet."
+        },
+        {
+          "date": "2026-02-10",
+          "type": "Primary care visit",
+          "provider": "Dr. Anita Rao, MD",
+          "chiefComplaint": "Routine diabetes check",
+          "summary": "A1c trending up. Reinforced medication adherence; discussed glucose log."
+        },
+        {
+          "date": "2025-11-22",
+          "type": "Emergency department",
+          "provider": "Dr. Susan Park, MD",
+          "chiefComplaint": "Shortness of breath",
+          "summary": "Acute CHF exacerbation. IV diuresis, discharged after 2 days with adjusted regimen."
+        }
+      ],
+      "immunizations": [
+        {
+          "vaccine": "Influenza",
+          "date": "2025-10-04"
+        },
+        {
+          "vaccine": "Pneumococcal (PCV20)",
+          "date": "2024-03-15"
+        },
+        {
+          "vaccine": "COVID-19 booster",
+          "date": "2025-09-30"
+        }
+      ],
+      "carePlan": "Daily weight monitoring, sodium restriction < 2g/day, quarterly cardiology and endocrine follow-up, renal function surveillance every 3 months.",
+      "chartNote": "78-year-old widowed male with HFrEF, T2DM, CKD stage 3, and atrial fibrillation. Currently compensated with stable volume status. Polypharmacy reviewed; no interactions of concern. Lives alone, daughter assists with medication management. Fall risk assessed as moderate.",
+      "callTranscripts": [
+        {
+          "id": "call-0001-01",
+          "date": "2026-05-10",
+          "type": "Nurse triage line",
+          "durationMinutes": 7,
+          "participants": [
+            {
+              "role": "Patient",
+              "name": "Harold Whitman"
+            },
+            {
+              "role": "Triage Nurse",
+              "name": "Linda Vasquez, RN"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "Good morning, this is Linda from the cardiology nurse line. Who am I speaking with?"
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "Hi Linda, this is Harold Whitman. I'm one of Dr. Lin's patients. I've been a little worried about my weight the last couple of days."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "Okay, let's talk through it. What are you seeing on the scale?"
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "I'm up about three pounds since Friday. My ankles are puffy and my shoes feel tight."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "Three pounds in two days is something we want to watch. How is your breathing? Any trouble when you walk or lie down?"
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "A little short of breath on the stairs. I've been sleeping alright, but I'm using two pillows now instead of one."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "And have you been taking your water pill, the furosemide, both days?"
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "Yes, every morning. I haven't missed it."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "Good. Here's what I'd like to do. I'll send a message to Dr. Lin today. He may want to bump up your furosemide for a few days. In the meantime, keep weighing yourself every morning before breakfast and write it down."
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "Alright, I can do that. My daughter Diane helps me keep the log."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "Perfect. If you gain another two pounds, or the shortness of breath gets worse, or you can't sleep lying down, I want you to call us right away or go to the emergency room. Does that make sense?"
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "It does. Thank you, Linda."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "You're welcome, Harold. I'll call you back this afternoon once I hear from Dr. Lin. Take care."
+            }
+          ]
+        },
+        {
+          "id": "call-0001-02",
+          "date": "2026-04-25",
+          "type": "Care coordination call",
+          "durationMinutes": 5,
+          "participants": [
+            {
+              "role": "Care Coordinator",
+              "name": "Marcus Field"
+            },
+            {
+              "role": "Patient",
+              "name": "Harold Whitman"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Marcus Field",
+              "text": "Hi Harold, this is Marcus, a care coordinator with the clinic. I'm calling to confirm your cardiology appointment and go over your medications. Is now a good time?"
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "Sure, go ahead."
+            },
+            {
+              "speaker": "Marcus Field",
+              "text": "Great. You're booked with Dr. Lin on April 28th at 10 in the morning. Can you make that?"
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "Yes, Diane is driving me."
+            },
+            {
+              "speaker": "Marcus Field",
+              "text": "Wonderful. I also want to confirm your medication list is current. I have you on furosemide, metoprolol, lisinopril, metformin, apixaban, and atorvastatin. Does that match what you're taking?"
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "That sounds right. The apixaban is the blood thinner, the twice-a-day one."
+            },
+            {
+              "speaker": "Marcus Field",
+              "text": "Correct. And are you filling everything at the same pharmacy?"
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "Yes, the one on Maple. Diane picks them up for me."
+            },
+            {
+              "speaker": "Marcus Field",
+              "text": "Perfect. No changes needed then. We'll see you on the 28th. Bring your weight log if you've been keeping one."
+            },
+            {
+              "speaker": "Harold Whitman",
+              "text": "Will do. Thanks, Marcus."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pt-0002",
+      "mrn": "MRN-50317",
+      "demographics": {
+        "firstName": "Teresa",
+        "lastName": "Alvarado",
+        "dateOfBirth": "1972-08-25",
+        "age": 53,
+        "sex": "female",
+        "gender": "female",
+        "race": "White",
+        "ethnicity": "Hispanic or Latino",
+        "preferredLanguage": "Spanish",
+        "maritalStatus": "Married"
+      },
+      "contact": {
+        "phone": "555-0211",
+        "email": "talvarado@example.com",
+        "address": {
+          "street": "88 Sycamore Ln",
+          "city": "El Monte",
+          "state": "CA",
+          "zip": "91731"
+        }
+      },
+      "insurance": {
+        "provider": "Blue Shield of California",
+        "memberId": "BSC-3391884",
+        "groupNumber": "GRP-2210",
+        "plan": "PPO Silver",
+        "deductible": {
+          "individualAnnual": 2500,
+          "metToDate": 940,
+          "currency": "USD"
+        },
+        "outOfPocketMax": {
+          "individualAnnual": 8200,
+          "metToDate": 1310
+        },
+        "coinsurance": "30%",
+        "copays": {
+          "primaryCareVisit": 35,
+          "specialistVisit": 70,
+          "emergencyRoom": 400,
+          "urgentCare": 60,
+          "genericRx": 15,
+          "brandRx": 50
+        }
+      },
+      "fsa": {
+        "hasAccount": true,
+        "annualContribution": 1800,
+        "currentBalance": 1115,
+        "planYearEnd": "2026-12-31"
+      },
+      "emergencyContact": {
+        "name": "Roberto Alvarado",
+        "relationship": "Spouse",
+        "phone": "555-0212"
+      },
+      "careTeam": {
+        "primaryCareProvider": "Dr. James Okafor, MD",
+        "specialists": []
+      },
+      "allergies": [
+        {
+          "substance": "Latex",
+          "reaction": "Contact dermatitis",
+          "severity": "Mild"
+        }
+      ],
+      "problemList": [
+        {
+          "condition": "Essential hypertension",
+          "icd10": "I10",
+          "status": "Active",
+          "onsetDate": "2019-05-02"
+        },
+        {
+          "condition": "Hyperlipidemia",
+          "icd10": "E78.5",
+          "status": "Active",
+          "onsetDate": "2020-01-14"
+        },
+        {
+          "condition": "Obesity",
+          "icd10": "E66.9",
+          "status": "Active",
+          "onsetDate": "2018-07-09"
+        }
+      ],
+      "medications": [
+        {
+          "name": "Amlodipine",
+          "dose": "5 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Hypertension",
+          "startDate": "2019-05-10",
+          "status": "Active"
+        },
+        {
+          "name": "Hydrochlorothiazide",
+          "dose": "25 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Hypertension",
+          "startDate": "2021-03-01",
+          "status": "Active"
+        },
+        {
+          "name": "Rosuvastatin",
+          "dose": "10 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Hyperlipidemia",
+          "startDate": "2020-01-20",
+          "status": "Active"
+        }
+      ],
+      "vitals": {
+        "recordedDate": "2026-05-05",
+        "heightCm": 162,
+        "weightKg": 86.2,
+        "bmi": 32.8,
+        "bloodPressure": "142/90",
+        "heartRate": 78,
+        "respiratoryRate": 16,
+        "temperatureC": 36.8,
+        "oxygenSaturation": 98
+      },
+      "labResults": [
+        {
+          "test": "LDL cholesterol",
+          "value": 138,
+          "unit": "mg/dL",
+          "referenceRange": "< 100",
+          "flag": "High",
+          "date": "2026-05-05"
+        },
+        {
+          "test": "HDL cholesterol",
+          "value": 44,
+          "unit": "mg/dL",
+          "referenceRange": "> 50",
+          "flag": "Low",
+          "date": "2026-05-05"
+        },
+        {
+          "test": "Triglycerides",
+          "value": 190,
+          "unit": "mg/dL",
+          "referenceRange": "< 150",
+          "flag": "High",
+          "date": "2026-05-05"
+        },
+        {
+          "test": "Fasting glucose",
+          "value": 104,
+          "unit": "mg/dL",
+          "referenceRange": "70-99",
+          "flag": "High",
+          "date": "2026-05-05"
+        }
+      ],
+      "encounters": [
+        {
+          "date": "2026-05-05",
+          "type": "Primary care visit",
+          "provider": "Dr. James Okafor, MD",
+          "chiefComplaint": "Annual physical",
+          "summary": "BP slightly above goal. Lipids not at target. Discussed diet, exercise, and possible statin uptitration. Recheck in 3 months."
+        },
+        {
+          "date": "2025-11-12",
+          "type": "Telehealth visit",
+          "provider": "Dr. James Okafor, MD",
+          "chiefComplaint": "Medication refill",
+          "summary": "Refilled antihypertensives. No new complaints."
+        }
+      ],
+      "immunizations": [
+        {
+          "vaccine": "Influenza",
+          "date": "2025-10-18"
+        },
+        {
+          "vaccine": "Tdap",
+          "date": "2022-06-04"
+        }
+      ],
+      "carePlan": "Lifestyle modification for weight loss, home BP monitoring, lipid panel recheck in 3 months, consider statin uptitration if LDL remains elevated.",
+      "chartNote": "53-year-old Spanish-speaking female with hypertension, hyperlipidemia, and obesity. Borderline glucose suggests prediabetes; will monitor. Motivated to make dietary changes. Spouse supportive. Prefers Spanish-language materials.",
+      "callTranscripts": [
+        {
+          "id": "call-0002-01",
+          "date": "2026-05-07",
+          "type": "Results follow-up call",
+          "durationMinutes": 6,
+          "participants": [
+            {
+              "role": "Nurse",
+              "name": "Karen Mitchell, RN"
+            },
+            {
+              "role": "Patient",
+              "name": "Teresa Alvarado"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Karen Mitchell, RN",
+              "text": "Hello, may I speak with Teresa Alvarado? This is Karen calling from Dr. Okafor's office. We have a Spanish interpreter available if you'd prefer."
+            },
+            {
+              "speaker": "Teresa Alvarado",
+              "text": "This is Teresa. English is okay for this, thank you."
+            },
+            {
+              "speaker": "Karen Mitchell, RN",
+              "text": "Wonderful. I'm calling about the bloodwork from your physical. Your cholesterol numbers came back a little higher than we'd like. Your LDL was 138, and our goal is under 100."
+            },
+            {
+              "speaker": "Teresa Alvarado",
+              "text": "Okay. Is that bad? I've been trying to eat better."
+            },
+            {
+              "speaker": "Karen Mitchell, RN",
+              "text": "It's not an emergency, but Dr. Okafor would like to increase your rosuvastatin from 10 milligrams to 20. He thinks that, along with the diet changes, should bring it down."
+            },
+            {
+              "speaker": "Teresa Alvarado",
+              "text": "Alright. Do I need to come in for that?"
+            },
+            {
+              "speaker": "Karen Mitchell, RN",
+              "text": "No, we'll send the new prescription to your pharmacy today. Just finish your current bottle and start the new dose after."
+            },
+            {
+              "speaker": "Teresa Alvarado",
+              "text": "And my blood pressure? The nurse said it was a little high at the visit."
+            },
+            {
+              "speaker": "Karen Mitchell, RN",
+              "text": "Good question. Dr. Okafor wants you to keep checking it at home and write down the numbers. We'll review everything when you come back in three months."
+            },
+            {
+              "speaker": "Teresa Alvarado",
+              "text": "Okay, I can do that. Thank you, Karen."
+            },
+            {
+              "speaker": "Karen Mitchell, RN",
+              "text": "You're very welcome, Teresa. Call us if you have any questions about the new medication. Have a good day."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pt-0003",
+      "mrn": "MRN-51902",
+      "demographics": {
+        "firstName": "Devon",
+        "lastName": "Carter",
+        "dateOfBirth": "2001-11-30",
+        "age": 24,
+        "sex": "male",
+        "gender": "male",
+        "race": "Black or African American",
+        "ethnicity": "Not Hispanic or Latino",
+        "preferredLanguage": "English",
+        "maritalStatus": "Single"
+      },
+      "contact": {
+        "phone": "555-0276",
+        "email": "dcarter01@example.com",
+        "address": {
+          "street": "1530 Birch St Apt 4B",
+          "city": "Inglewood",
+          "state": "CA",
+          "zip": "90301"
+        }
+      },
+      "insurance": {
+        "provider": "Aetna",
+        "memberId": "AET-6628117",
+        "groupNumber": "GRP-8841",
+        "plan": "HMO",
+        "deductible": {
+          "individualAnnual": 1000,
+          "metToDate": 1000,
+          "currency": "USD"
+        },
+        "outOfPocketMax": {
+          "individualAnnual": 5000,
+          "metToDate": 1620
+        },
+        "coinsurance": "20%",
+        "copays": {
+          "primaryCareVisit": 20,
+          "specialistVisit": 45,
+          "emergencyRoom": 300,
+          "urgentCare": 50,
+          "genericRx": 10,
+          "brandRx": 35
+        }
+      },
+      "fsa": {
+        "hasAccount": true,
+        "annualContribution": 750,
+        "currentBalance": 210,
+        "planYearEnd": "2026-12-31"
+      },
+      "emergencyContact": {
+        "name": "Monique Carter",
+        "relationship": "Mother",
+        "phone": "555-0277"
+      },
+      "careTeam": {
+        "primaryCareProvider": "Dr. Laura Bennett, MD",
+        "specialists": [
+          "Dr. Kevin Tran, MD (Orthopedics)"
+        ]
+      },
+      "allergies": [
+        {
+          "substance": "No known drug allergies",
+          "reaction": "N/A",
+          "severity": "N/A"
+        }
+      ],
+      "problemList": [
+        {
+          "condition": "Anterior cruciate ligament tear, right knee",
+          "icd10": "S83.511A",
+          "status": "Active",
+          "onsetDate": "2026-03-22"
+        }
+      ],
+      "medications": [
+        {
+          "name": "Ibuprofen",
+          "dose": "600 mg",
+          "frequency": "Every 8 hours as needed",
+          "route": "Oral",
+          "prescribedFor": "Pain / inflammation",
+          "startDate": "2026-03-23",
+          "status": "Active"
+        }
+      ],
+      "vitals": {
+        "recordedDate": "2026-04-15",
+        "heightCm": 183,
+        "weightKg": 79.0,
+        "bmi": 23.6,
+        "bloodPressure": "118/72",
+        "heartRate": 64,
+        "respiratoryRate": 14,
+        "temperatureC": 36.6,
+        "oxygenSaturation": 99
+      },
+      "labResults": [
+        {
+          "test": "Hemoglobin",
+          "value": 15.1,
+          "unit": "g/dL",
+          "referenceRange": "13.5-17.5",
+          "flag": "Normal",
+          "date": "2026-03-22"
+        },
+        {
+          "test": "White blood cell count",
+          "value": 6.8,
+          "unit": "x10^9/L",
+          "referenceRange": "4.0-11.0",
+          "flag": "Normal",
+          "date": "2026-03-22"
+        }
+      ],
+      "encounters": [
+        {
+          "date": "2026-04-15",
+          "type": "Orthopedic follow-up",
+          "provider": "Dr. Kevin Tran, MD",
+          "chiefComplaint": "Pre-surgical evaluation",
+          "summary": "MRI confirms complete ACL tear. Scheduled for reconstruction. Started prehab physical therapy."
+        },
+        {
+          "date": "2026-03-22",
+          "type": "Emergency department",
+          "provider": "Dr. Susan Park, MD",
+          "chiefComplaint": "Knee injury during basketball",
+          "summary": "Acute knee injury with effusion. Imaging ordered, referred to orthopedics. Crutches provided."
+        }
+      ],
+      "immunizations": [
+        {
+          "vaccine": "Influenza",
+          "date": "2025-10-22"
+        },
+        {
+          "vaccine": "COVID-19 booster",
+          "date": "2024-11-10"
+        }
+      ],
+      "carePlan": "Prehabilitation physical therapy, ACL reconstruction scheduled, post-op rehab plan to follow.",
+      "chartNote": "24-year-old healthy male, recreational athlete, with isolated right ACL tear. No comorbidities. Otherwise excellent baseline health. Surgery pending; managing pain conservatively.",
+      "callTranscripts": [
+        {
+          "id": "call-0003-01",
+          "date": "2026-04-18",
+          "type": "Surgical scheduling call",
+          "durationMinutes": 5,
+          "participants": [
+            {
+              "role": "Surgery Scheduler",
+              "name": "Priya Anand"
+            },
+            {
+              "role": "Patient",
+              "name": "Devon Carter"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Priya Anand",
+              "text": "Hi, is this Devon Carter? This is Priya from orthopedic surgery scheduling."
+            },
+            {
+              "speaker": "Devon Carter",
+              "text": "Yeah, this is Devon."
+            },
+            {
+              "speaker": "Priya Anand",
+              "text": "Great. We're calling to schedule your ACL reconstruction with Dr. Tran. We have an opening on May 27th. Does that work for you?"
+            },
+            {
+              "speaker": "Devon Carter",
+              "text": "May 27th, yeah, that works. How long is the recovery going to be?"
+            },
+            {
+              "speaker": "Priya Anand",
+              "text": "Dr. Tran will go over the details, but generally you'll be on crutches for a few weeks and in physical therapy for several months. The prehab you're doing now will really help."
+            },
+            {
+              "speaker": "Devon Carter",
+              "text": "Got it. Do I need to do anything before the surgery?"
+            },
+            {
+              "speaker": "Priya Anand",
+              "text": "Yes. You'll have a pre-op appointment about a week before. No food or drink after midnight the night before surgery. And you'll need someone to drive you home."
+            },
+            {
+              "speaker": "Devon Carter",
+              "text": "My mom can do that."
+            },
+            {
+              "speaker": "Priya Anand",
+              "text": "Perfect. I'll send all the instructions to your patient portal. Stop the ibuprofen one week before surgery, since it can affect bleeding. Dr. Tran's office will confirm what to do about that."
+            },
+            {
+              "speaker": "Devon Carter",
+              "text": "Okay, sounds good. Thanks, Priya."
+            },
+            {
+              "speaker": "Priya Anand",
+              "text": "You're welcome, Devon. We'll see you on the 27th."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pt-0004",
+      "mrn": "MRN-49558",
+      "demographics": {
+        "firstName": "Mia",
+        "lastName": "Nguyen",
+        "dateOfBirth": "2017-06-14",
+        "age": 8,
+        "sex": "female",
+        "gender": "female",
+        "race": "Asian",
+        "ethnicity": "Not Hispanic or Latino",
+        "preferredLanguage": "English",
+        "maritalStatus": "N/A"
+      },
+      "contact": {
+        "phone": "555-0301",
+        "email": "parent.nguyen@example.com",
+        "address": {
+          "street": "742 Willow Creek Rd",
+          "city": "Garden Grove",
+          "state": "CA",
+          "zip": "92840"
+        }
+      },
+      "insurance": {
+        "provider": "Kaiser Permanente",
+        "memberId": "KP-1199283",
+        "groupNumber": "GRP-0042",
+        "plan": "Pediatric HMO",
+        "deductible": {
+          "individualAnnual": 500,
+          "metToDate": 175,
+          "currency": "USD"
+        },
+        "outOfPocketMax": {
+          "individualAnnual": 3000,
+          "metToDate": 240
+        },
+        "coinsurance": "10%",
+        "copays": {
+          "primaryCareVisit": 15,
+          "specialistVisit": 30,
+          "emergencyRoom": 150,
+          "urgentCare": 25,
+          "genericRx": 5,
+          "brandRx": 20
+        }
+      },
+      "fsa": {
+        "hasAccount": true,
+        "accountHolder": "Anh Nguyen (parent)",
+        "annualContribution": 2200,
+        "currentBalance": 1480,
+        "planYearEnd": "2026-12-31"
+      },
+      "emergencyContact": {
+        "name": "Anh Nguyen",
+        "relationship": "Mother",
+        "phone": "555-0302"
+      },
+      "careTeam": {
+        "primaryCareProvider": "Dr. Rachel Kim, MD (Pediatrics)",
+        "specialists": []
+      },
+      "allergies": [
+        {
+          "substance": "Peanuts",
+          "reaction": "Anaphylaxis",
+          "severity": "Severe"
+        },
+        {
+          "substance": "Amoxicillin",
+          "reaction": "Rash",
+          "severity": "Moderate"
+        }
+      ],
+      "problemList": [
+        {
+          "condition": "Mild persistent asthma",
+          "icd10": "J45.30",
+          "status": "Active",
+          "onsetDate": "2022-09-08"
+        },
+        {
+          "condition": "Food allergy, peanut",
+          "icd10": "Z91.010",
+          "status": "Active",
+          "onsetDate": "2020-04-19"
+        }
+      ],
+      "medications": [
+        {
+          "name": "Fluticasone inhaler",
+          "dose": "44 mcg, 2 puffs",
+          "frequency": "Twice daily",
+          "route": "Inhaled",
+          "prescribedFor": "Asthma control",
+          "startDate": "2022-09-15",
+          "status": "Active"
+        },
+        {
+          "name": "Albuterol inhaler",
+          "dose": "90 mcg, 2 puffs",
+          "frequency": "As needed",
+          "route": "Inhaled",
+          "prescribedFor": "Asthma rescue",
+          "startDate": "2022-09-15",
+          "status": "Active"
+        },
+        {
+          "name": "Epinephrine auto-injector",
+          "dose": "0.15 mg",
+          "frequency": "As needed for anaphylaxis",
+          "route": "Intramuscular",
+          "prescribedFor": "Peanut allergy",
+          "startDate": "2020-04-25",
+          "status": "Active"
+        }
+      ],
+      "vitals": {
+        "recordedDate": "2026-04-02",
+        "heightCm": 128,
+        "weightKg": 26.5,
+        "bmi": 16.2,
+        "bloodPressure": "98/62",
+        "heartRate": 90,
+        "respiratoryRate": 20,
+        "temperatureC": 36.9,
+        "oxygenSaturation": 99
+      },
+      "labResults": [
+        {
+          "test": "Peanut-specific IgE",
+          "value": 18.4,
+          "unit": "kU/L",
+          "referenceRange": "< 0.35",
+          "flag": "High",
+          "date": "2025-08-11"
+        }
+      ],
+      "encounters": [
+        {
+          "date": "2026-04-02",
+          "type": "Well-child visit",
+          "provider": "Dr. Rachel Kim, MD",
+          "chiefComplaint": "Annual checkup",
+          "summary": "Growth on track. Asthma well controlled, no recent flares. Reviewed allergy action plan with mother."
+        },
+        {
+          "date": "2026-01-19",
+          "type": "Sick visit",
+          "provider": "Dr. Rachel Kim, MD",
+          "chiefComplaint": "Cough and wheeze",
+          "summary": "Mild asthma exacerbation triggered by viral URI. Short albuterol course, no oral steroids needed."
+        }
+      ],
+      "immunizations": [
+        {
+          "vaccine": "DTaP (5th dose)",
+          "date": "2022-07-01"
+        },
+        {
+          "vaccine": "MMR (2nd dose)",
+          "date": "2022-07-01"
+        },
+        {
+          "vaccine": "Influenza",
+          "date": "2025-10-09"
+        }
+      ],
+      "carePlan": "Daily controller inhaler, asthma action plan on file at school, strict peanut avoidance, epinephrine auto-injector available at home and school, annual allergy follow-up.",
+      "chartNote": "8-year-old female with mild persistent asthma and severe peanut allergy. Asthma well controlled on current regimen. Mother is well educated on allergy management. School has action plan and rescue medication on file.",
+      "callTranscripts": [
+        {
+          "id": "call-0004-01",
+          "date": "2026-01-19",
+          "type": "Pediatric nurse triage line",
+          "durationMinutes": 7,
+          "participants": [
+            {
+              "role": "Parent",
+              "name": "Anh Nguyen (mother of patient)"
+            },
+            {
+              "role": "Triage Nurse",
+              "name": "Beth Coleman, RN"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Beth Coleman, RN",
+              "text": "Pediatric nurse line, this is Beth. How can I help?"
+            },
+            {
+              "speaker": "Anh Nguyen (mother of patient)",
+              "text": "Hi, I'm calling about my daughter Mia. She's eight. She's had a cough for two days and now she's wheezing a little."
+            },
+            {
+              "speaker": "Beth Coleman, RN",
+              "text": "Okay, I'm pulling up her chart. I see she has asthma. Has she been using her albuterol inhaler?"
+            },
+            {
+              "speaker": "Anh Nguyen (mother of patient)",
+              "text": "Yes, I gave her two puffs about an hour ago. It helped some, but she's still coughing."
+            },
+            {
+              "speaker": "Beth Coleman, RN",
+              "text": "Is she having any trouble catching her breath, or breathing fast? Can she speak in full sentences?"
+            },
+            {
+              "speaker": "Anh Nguyen (mother of patient)",
+              "text": "She's talking fine, playing a little. It seems worse at night and when she runs around."
+            },
+            {
+              "speaker": "Beth Coleman, RN",
+              "text": "That sounds like a mild flare, probably from a cold. Is she using her daily controller inhaler, the fluticasone?"
+            },
+            {
+              "speaker": "Anh Nguyen (mother of patient)",
+              "text": "Yes, every morning and night."
+            },
+            {
+              "speaker": "Beth Coleman, RN",
+              "text": "Good. For the next few days, you can give the albuterol every four hours as needed. Keep an eye on her. If she's breathing fast, you see her ribs pulling in, her lips look bluish, or the albuterol stops helping, that's an emergency."
+            },
+            {
+              "speaker": "Anh Nguyen (mother of patient)",
+              "text": "Okay. Should she stay home from school?"
+            },
+            {
+              "speaker": "Beth Coleman, RN",
+              "text": "If she's coughing a lot and tired, a rest day is reasonable. The school has her asthma action plan and a rescue inhaler on file. I'll note this call in her chart. If she's not improving in two or three days, bring her in to see Dr. Kim."
+            },
+            {
+              "speaker": "Anh Nguyen (mother of patient)",
+              "text": "Thank you so much, Beth."
+            },
+            {
+              "speaker": "Beth Coleman, RN",
+              "text": "Of course. Take care of her, and don't hesitate to call back."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pt-0005",
+      "mrn": "MRN-52640",
+      "demographics": {
+        "firstName": "Sarah",
+        "lastName": "Donovan",
+        "dateOfBirth": "1994-02-08",
+        "age": 32,
+        "sex": "female",
+        "gender": "female",
+        "race": "White",
+        "ethnicity": "Not Hispanic or Latino",
+        "preferredLanguage": "English",
+        "maritalStatus": "Married"
+      },
+      "contact": {
+        "phone": "555-0355",
+        "email": "sdonovan@example.com",
+        "address": {
+          "street": "205 Harbor View Ct",
+          "city": "Long Beach",
+          "state": "CA",
+          "zip": "90802"
+        }
+      },
+      "insurance": {
+        "provider": "Cigna",
+        "memberId": "CIG-7745520",
+        "groupNumber": "GRP-3318",
+        "plan": "PPO Gold",
+        "deductible": {
+          "individualAnnual": 1000,
+          "metToDate": 1000,
+          "currency": "USD"
+        },
+        "outOfPocketMax": {
+          "individualAnnual": 4500,
+          "metToDate": 1390
+        },
+        "coinsurance": "10%",
+        "copays": {
+          "primaryCareVisit": 20,
+          "specialistVisit": 40,
+          "emergencyRoom": 250,
+          "urgentCare": 45,
+          "genericRx": 10,
+          "brandRx": 30
+        }
+      },
+      "fsa": {
+        "hasAccount": true,
+        "annualContribution": 3050,
+        "currentBalance": 2380,
+        "planYearEnd": "2026-12-31"
+      },
+      "emergencyContact": {
+        "name": "Michael Donovan",
+        "relationship": "Spouse",
+        "phone": "555-0356"
+      },
+      "careTeam": {
+        "primaryCareProvider": "Dr. Laura Bennett, MD",
+        "specialists": [
+          "Dr. Emily Foster, MD (Obstetrics)"
+        ]
+      },
+      "allergies": [
+        {
+          "substance": "No known drug allergies",
+          "reaction": "N/A",
+          "severity": "N/A"
+        }
+      ],
+      "problemList": [
+        {
+          "condition": "Pregnancy, 28 weeks gestation",
+          "icd10": "Z34.83",
+          "status": "Active",
+          "onsetDate": "2025-11-03"
+        },
+        {
+          "condition": "Iron deficiency anemia",
+          "icd10": "D50.9",
+          "status": "Active",
+          "onsetDate": "2026-03-10"
+        }
+      ],
+      "medications": [
+        {
+          "name": "Prenatal vitamin",
+          "dose": "1 tablet",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Pregnancy support",
+          "startDate": "2025-11-10",
+          "status": "Active"
+        },
+        {
+          "name": "Ferrous sulfate",
+          "dose": "325 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Iron deficiency anemia",
+          "startDate": "2026-03-12",
+          "status": "Active"
+        }
+      ],
+      "vitals": {
+        "recordedDate": "2026-05-08",
+        "heightCm": 167,
+        "weightKg": 72.3,
+        "bmi": 25.9,
+        "bloodPressure": "116/70",
+        "heartRate": 84,
+        "respiratoryRate": 16,
+        "temperatureC": 36.7,
+        "oxygenSaturation": 99
+      },
+      "labResults": [
+        {
+          "test": "Hemoglobin",
+          "value": 10.4,
+          "unit": "g/dL",
+          "referenceRange": "11.0-15.0",
+          "flag": "Low",
+          "date": "2026-05-08"
+        },
+        {
+          "test": "Ferritin",
+          "value": 12,
+          "unit": "ng/mL",
+          "referenceRange": "15-150",
+          "flag": "Low",
+          "date": "2026-05-08"
+        },
+        {
+          "test": "1-hour glucose challenge",
+          "value": 122,
+          "unit": "mg/dL",
+          "referenceRange": "< 140",
+          "flag": "Normal",
+          "date": "2026-05-08"
+        }
+      ],
+      "encounters": [
+        {
+          "date": "2026-05-08",
+          "type": "Prenatal visit (28 weeks)",
+          "provider": "Dr. Emily Foster, MD",
+          "chiefComplaint": "Routine prenatal care",
+          "summary": "Fetal growth appropriate, fetal heart tones normal. Gestational diabetes screen passed. Anemia improving on iron."
+        },
+        {
+          "date": "2026-04-10",
+          "type": "Prenatal visit (24 weeks)",
+          "provider": "Dr. Emily Foster, MD",
+          "chiefComplaint": "Routine prenatal care",
+          "summary": "Anatomy scan unremarkable. Started iron supplementation for anemia."
+        }
+      ],
+      "immunizations": [
+        {
+          "vaccine": "Tdap (pregnancy)",
+          "date": "2026-04-10"
+        },
+        {
+          "vaccine": "Influenza",
+          "date": "2025-10-15"
+        }
+      ],
+      "carePlan": "Routine prenatal visits every 2-4 weeks, iron supplementation with hemoglobin recheck, third-trimester wellness counseling, delivery planning at 36 weeks.",
+      "chartNote": "32-year-old G1P0 female at 28 weeks gestation with mild iron deficiency anemia, responding to oral iron. Pregnancy otherwise low-risk. Gestational diabetes screen negative. Patient feels well; fetal movement reassuring.",
+      "callTranscripts": [
+        {
+          "id": "call-0005-01",
+          "date": "2026-04-14",
+          "type": "Obstetric nurse line",
+          "durationMinutes": 6,
+          "participants": [
+            {
+              "role": "Patient",
+              "name": "Sarah Donovan"
+            },
+            {
+              "role": "OB Nurse",
+              "name": "Denise Carter, RN"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Denise Carter, RN",
+              "text": "OB nurse line, this is Denise. How can I help you today?"
+            },
+            {
+              "speaker": "Sarah Donovan",
+              "text": "Hi, this is Sarah Donovan. I'm 24 weeks along. I started the iron pills Dr. Foster prescribed, and my stomach has been pretty upset."
+            },
+            {
+              "speaker": "Denise Carter, RN",
+              "text": "That's a common side effect of iron, unfortunately. Are you having nausea, constipation, or both?"
+            },
+            {
+              "speaker": "Sarah Donovan",
+              "text": "Mostly constipation, and a little queasy when I take it on an empty stomach."
+            },
+            {
+              "speaker": "Denise Carter, RN",
+              "text": "Here's what helps most patients. Take the iron with a small amount of food, and with a glass of orange juice. The vitamin C helps you absorb it. Make sure you're drinking plenty of water and getting fiber."
+            },
+            {
+              "speaker": "Sarah Donovan",
+              "text": "Okay. Is it alright to take it at night instead of the morning?"
+            },
+            {
+              "speaker": "Denise Carter, RN",
+              "text": "Absolutely, whatever time you tolerate best is fine. Just keep it consistent. And avoid taking it at the same time as your calcium or dairy, since that blocks absorption."
+            },
+            {
+              "speaker": "Sarah Donovan",
+              "text": "Got it. One more thing, when will I hear about my glucose test?"
+            },
+            {
+              "speaker": "Denise Carter, RN",
+              "text": "Let me check. Your glucose screening is actually scheduled for your 28-week visit on May 8th, so you haven't done it yet. We'll have those results that same day."
+            },
+            {
+              "speaker": "Sarah Donovan",
+              "text": "Oh, right. Thank you, Denise."
+            },
+            {
+              "speaker": "Denise Carter, RN",
+              "text": "You're welcome, Sarah. If the iron is still really bothering you after a week, let us know and we can look at other options. Take care."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pt-0006",
+      "mrn": "MRN-47013",
+      "demographics": {
+        "firstName": "Eleanor",
+        "lastName": "Brooks",
+        "dateOfBirth": "1951-09-19",
+        "age": 74,
+        "sex": "female",
+        "gender": "female",
+        "race": "White",
+        "ethnicity": "Not Hispanic or Latino",
+        "preferredLanguage": "English",
+        "maritalStatus": "Divorced"
+      },
+      "contact": {
+        "phone": "555-0402",
+        "email": "ebrooks51@example.com",
+        "address": {
+          "street": "67 Lakeside Ave",
+          "city": "Glendale",
+          "state": "CA",
+          "zip": "91205"
+        }
+      },
+      "insurance": {
+        "provider": "Medicare Advantage (UnitedHealthcare)",
+        "memberId": "UHC-2287740",
+        "groupNumber": "GRP-MA12",
+        "plan": "Medicare Advantage",
+        "deductible": {
+          "individualAnnual": 0,
+          "metToDate": 0,
+          "currency": "USD"
+        },
+        "outOfPocketMax": {
+          "individualAnnual": 5500,
+          "metToDate": 920
+        },
+        "coinsurance": "0%",
+        "copays": {
+          "primaryCareVisit": 0,
+          "specialistVisit": 35,
+          "emergencyRoom": 110,
+          "urgentCare": 40,
+          "genericRx": 5,
+          "brandRx": 42
+        }
+      },
+      "fsa": {
+        "hasAccount": false
+      },
+      "emergencyContact": {
+        "name": "Thomas Brooks",
+        "relationship": "Son",
+        "phone": "555-0403"
+      },
+      "careTeam": {
+        "primaryCareProvider": "Dr. Anita Rao, MD",
+        "specialists": [
+          "Dr. Helen Cho, MD (Pulmonology)"
+        ]
+      },
+      "allergies": [
+        {
+          "substance": "Codeine",
+          "reaction": "Nausea and vomiting",
+          "severity": "Moderate"
+        }
+      ],
+      "problemList": [
+        {
+          "condition": "Chronic obstructive pulmonary disease",
+          "icd10": "J44.9",
+          "status": "Active",
+          "onsetDate": "2016-12-01"
+        },
+        {
+          "condition": "Osteoporosis",
+          "icd10": "M81.0",
+          "status": "Active",
+          "onsetDate": "2020-05-22"
+        },
+        {
+          "condition": "Gastroesophageal reflux disease",
+          "icd10": "K21.9",
+          "status": "Active",
+          "onsetDate": "2018-08-30"
+        }
+      ],
+      "medications": [
+        {
+          "name": "Tiotropium inhaler",
+          "dose": "18 mcg",
+          "frequency": "Once daily",
+          "route": "Inhaled",
+          "prescribedFor": "COPD",
+          "startDate": "2016-12-10",
+          "status": "Active"
+        },
+        {
+          "name": "Albuterol-ipratropium inhaler",
+          "dose": "2 puffs",
+          "frequency": "As needed",
+          "route": "Inhaled",
+          "prescribedFor": "COPD rescue",
+          "startDate": "2016-12-10",
+          "status": "Active"
+        },
+        {
+          "name": "Alendronate",
+          "dose": "70 mg",
+          "frequency": "Once weekly",
+          "route": "Oral",
+          "prescribedFor": "Osteoporosis",
+          "startDate": "2020-06-01",
+          "status": "Active"
+        },
+        {
+          "name": "Omeprazole",
+          "dose": "20 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "GERD",
+          "startDate": "2018-09-05",
+          "status": "Active"
+        }
+      ],
+      "vitals": {
+        "recordedDate": "2026-04-21",
+        "heightCm": 160,
+        "weightKg": 58.1,
+        "bmi": 22.7,
+        "bloodPressure": "128/76",
+        "heartRate": 80,
+        "respiratoryRate": 20,
+        "temperatureC": 36.6,
+        "oxygenSaturation": 93
+      },
+      "labResults": [
+        {
+          "test": "Vitamin D, 25-hydroxy",
+          "value": 24,
+          "unit": "ng/mL",
+          "referenceRange": "30-100",
+          "flag": "Low",
+          "date": "2026-04-21"
+        },
+        {
+          "test": "Calcium",
+          "value": 9.2,
+          "unit": "mg/dL",
+          "referenceRange": "8.5-10.5",
+          "flag": "Normal",
+          "date": "2026-04-21"
+        }
+      ],
+      "encounters": [
+        {
+          "date": "2026-04-21",
+          "type": "Pulmonology follow-up",
+          "provider": "Dr. Helen Cho, MD",
+          "chiefComplaint": "Routine COPD review",
+          "summary": "Stable COPD, no recent exacerbations. Inhaler technique reviewed. Started vitamin D supplementation for low level."
+        },
+        {
+          "date": "2025-12-30",
+          "type": "Sick visit",
+          "provider": "Dr. Anita Rao, MD",
+          "chiefComplaint": "Productive cough",
+          "summary": "COPD exacerbation, treated with oral steroids and antibiotics as outpatient. Resolved without hospitalization."
+        }
+      ],
+      "immunizations": [
+        {
+          "vaccine": "Influenza",
+          "date": "2025-10-02"
+        },
+        {
+          "vaccine": "Pneumococcal (PCV20)",
+          "date": "2023-04-18"
+        },
+        {
+          "vaccine": "RSV",
+          "date": "2024-09-12"
+        }
+      ],
+      "carePlan": "Maintenance inhaler therapy, pulmonary rehabilitation referral, vitamin D supplementation, DEXA scan in 12 months, smoking cessation reinforced (quit 2016).",
+      "chartNote": "74-year-old divorced female with moderate COPD, osteoporosis, and GERD. Former smoker, quit 10 years ago. COPD stable between occasional exacerbations. Lives independently; son nearby. Encourage continued activity and pulmonary rehab.",
+      "callTranscripts": [
+        {
+          "id": "call-0006-01",
+          "date": "2025-12-30",
+          "type": "Nurse triage line",
+          "durationMinutes": 7,
+          "participants": [
+            {
+              "role": "Patient",
+              "name": "Eleanor Brooks"
+            },
+            {
+              "role": "Triage Nurse",
+              "name": "Linda Vasquez, RN"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "Nurse line, this is Linda. Who am I speaking with?"
+            },
+            {
+              "speaker": "Eleanor Brooks",
+              "text": "Hello, this is Eleanor Brooks. I have COPD, and I've had a bad cough for about three days now. It's bringing up yellow-green phlegm."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "I'm sorry to hear that, Eleanor. Let me ask a few questions. Are you more short of breath than usual?"
+            },
+            {
+              "speaker": "Eleanor Brooks",
+              "text": "Yes, quite a bit. Even walking to the kitchen wears me out. And I've been using my rescue inhaler more than normal."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "Any fever or chills? And what color was the phlegm before this started?"
+            },
+            {
+              "speaker": "Eleanor Brooks",
+              "text": "No fever that I've noticed. Usually my phlegm is clear or white, so this is different."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "The change in color and the extra shortness of breath suggests you may be having a COPD flare-up. I'd like Dr. Rao to see you today or tomorrow. Are you able to come in this afternoon?"
+            },
+            {
+              "speaker": "Eleanor Brooks",
+              "text": "My son can bring me, yes."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "Good. I'll book you a same-day slot. Dr. Rao may start you on a short course of steroids and possibly an antibiotic. Keep using your maintenance inhaler as usual."
+            },
+            {
+              "speaker": "Eleanor Brooks",
+              "text": "Alright. Should I be worried?"
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "We're catching it early, which is the right move. But if before your appointment your breathing gets much worse, your lips or fingertips look blue, or you feel confused, call 911. Don't wait."
+            },
+            {
+              "speaker": "Eleanor Brooks",
+              "text": "I understand. Thank you, Linda."
+            },
+            {
+              "speaker": "Linda Vasquez, RN",
+              "text": "You're welcome, Eleanor. We'll see you this afternoon. Front desk will call with the exact time."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pt-0007",
+      "mrn": "MRN-53388",
+      "demographics": {
+        "firstName": "Marcus",
+        "lastName": "Reed",
+        "dateOfBirth": "1979-12-03",
+        "age": 46,
+        "sex": "male",
+        "gender": "male",
+        "race": "Black or African American",
+        "ethnicity": "Not Hispanic or Latino",
+        "preferredLanguage": "English",
+        "maritalStatus": "Married"
+      },
+      "contact": {
+        "phone": "555-0448",
+        "email": "mreed79@example.com",
+        "address": {
+          "street": "319 Oakwood Blvd",
+          "city": "Carson",
+          "state": "CA",
+          "zip": "90745"
+        }
+      },
+      "insurance": {
+        "provider": "Anthem Blue Cross",
+        "memberId": "ABC-9912034",
+        "groupNumber": "GRP-5567",
+        "plan": "PPO",
+        "deductible": {
+          "individualAnnual": 1500,
+          "metToDate": 1500,
+          "currency": "USD"
+        },
+        "outOfPocketMax": {
+          "individualAnnual": 6000,
+          "metToDate": 2240
+        },
+        "coinsurance": "20%",
+        "copays": {
+          "primaryCareVisit": 30,
+          "specialistVisit": 55,
+          "emergencyRoom": 350,
+          "urgentCare": 55,
+          "genericRx": 12,
+          "brandRx": 40
+        }
+      },
+      "fsa": {
+        "hasAccount": true,
+        "annualContribution": 1500,
+        "currentBalance": 640,
+        "planYearEnd": "2026-12-31"
+      },
+      "emergencyContact": {
+        "name": "Janelle Reed",
+        "relationship": "Spouse",
+        "phone": "555-0449"
+      },
+      "careTeam": {
+        "primaryCareProvider": "Dr. James Okafor, MD",
+        "specialists": []
+      },
+      "allergies": [
+        {
+          "substance": "No known drug allergies",
+          "reaction": "N/A",
+          "severity": "N/A"
+        }
+      ],
+      "problemList": [
+        {
+          "condition": "Type 2 diabetes mellitus, newly diagnosed",
+          "icd10": "E11.9",
+          "status": "Active",
+          "onsetDate": "2026-03-30"
+        },
+        {
+          "condition": "Essential hypertension",
+          "icd10": "I10",
+          "status": "Active",
+          "onsetDate": "2023-07-15"
+        }
+      ],
+      "medications": [
+        {
+          "name": "Metformin",
+          "dose": "500 mg",
+          "frequency": "Twice daily",
+          "route": "Oral",
+          "prescribedFor": "Type 2 diabetes",
+          "startDate": "2026-04-02",
+          "status": "Active"
+        },
+        {
+          "name": "Losartan",
+          "dose": "50 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Hypertension",
+          "startDate": "2023-07-20",
+          "status": "Active"
+        }
+      ],
+      "vitals": {
+        "recordedDate": "2026-05-01",
+        "heightCm": 180,
+        "weightKg": 96.7,
+        "bmi": 29.8,
+        "bloodPressure": "134/86",
+        "heartRate": 76,
+        "respiratoryRate": 16,
+        "temperatureC": 36.7,
+        "oxygenSaturation": 98
+      },
+      "labResults": [
+        {
+          "test": "HbA1c",
+          "value": 8.4,
+          "unit": "%",
+          "referenceRange": "< 5.7",
+          "flag": "High",
+          "date": "2026-03-30"
+        },
+        {
+          "test": "Fasting glucose",
+          "value": 168,
+          "unit": "mg/dL",
+          "referenceRange": "70-99",
+          "flag": "High",
+          "date": "2026-03-30"
+        },
+        {
+          "test": "LDL cholesterol",
+          "value": 122,
+          "unit": "mg/dL",
+          "referenceRange": "< 100",
+          "flag": "High",
+          "date": "2026-03-30"
+        },
+        {
+          "test": "eGFR",
+          "value": 88,
+          "unit": "mL/min/1.73m2",
+          "referenceRange": "> 60",
+          "flag": "Normal",
+          "date": "2026-03-30"
+        }
+      ],
+      "encounters": [
+        {
+          "date": "2026-05-01",
+          "type": "Diabetes education visit",
+          "provider": "Dr. James Okafor, MD",
+          "chiefComplaint": "New diabetes follow-up",
+          "summary": "Reviewed glucose monitoring and diet. Tolerating metformin well. Referred to diabetes educator and nutritionist."
+        },
+        {
+          "date": "2026-03-30",
+          "type": "Primary care visit",
+          "provider": "Dr. James Okafor, MD",
+          "chiefComplaint": "Fatigue and increased thirst",
+          "summary": "Labs reveal new type 2 diabetes. Started metformin, lifestyle counseling provided, recheck A1c in 3 months."
+        }
+      ],
+      "immunizations": [
+        {
+          "vaccine": "Influenza",
+          "date": "2025-10-25"
+        },
+        {
+          "vaccine": "Tdap",
+          "date": "2021-02-14"
+        }
+      ],
+      "carePlan": "Glucose self-monitoring, diabetes self-management education, nutrition referral, A1c recheck in 3 months, annual eye and foot exams, statin discussion at next visit.",
+      "chartNote": "46-year-old married male with newly diagnosed type 2 diabetes and pre-existing hypertension. Engaged and motivated. Plan focuses on early lifestyle intervention plus metformin. Will reassess need for statin and additional glycemic agents at follow-up.",
+      "callTranscripts": [
+        {
+          "id": "call-0007-01",
+          "date": "2026-05-11",
+          "type": "Diabetes educator check-in",
+          "durationMinutes": 8,
+          "participants": [
+            {
+              "role": "Diabetes Educator",
+              "name": "Sandra Wells, RN, CDE"
+            },
+            {
+              "role": "Patient",
+              "name": "Marcus Reed"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Sandra Wells, RN, CDE",
+              "text": "Hi Marcus, this is Sandra, the diabetes educator. I'm calling to check in since you started metformin a few weeks ago. How are you doing with it?"
+            },
+            {
+              "speaker": "Marcus Reed",
+              "text": "Pretty good, honestly. The first few days my stomach was a little off, but that settled down."
+            },
+            {
+              "speaker": "Sandra Wells, RN, CDE",
+              "text": "That's exactly what we hope for. Taking it with food usually helps. Have you been checking your blood sugar at home?"
+            },
+            {
+              "speaker": "Marcus Reed",
+              "text": "Yeah, in the mornings. It's been running around 130 to 150."
+            },
+            {
+              "speaker": "Sandra Wells, RN, CDE",
+              "text": "That's already coming down nicely from where you started. The goal for fasting numbers is generally 80 to 130, so you're close. How are the diet changes going?"
+            },
+            {
+              "speaker": "Marcus Reed",
+              "text": "I cut out soda completely and I'm watching the bread and rice. My wife has been a big help with cooking."
+            },
+            {
+              "speaker": "Sandra Wells, RN, CDE",
+              "text": "That's fantastic, and a supportive spouse makes a huge difference. Are you getting any physical activity in?"
+            },
+            {
+              "speaker": "Marcus Reed",
+              "text": "I've been walking after dinner most nights, maybe 25 minutes."
+            },
+            {
+              "speaker": "Sandra Wells, RN, CDE",
+              "text": "Keep that up. Even a daily walk has a real effect on blood sugar. Have you scheduled with the nutritionist yet?"
+            },
+            {
+              "speaker": "Marcus Reed",
+              "text": "Not yet, I keep meaning to call."
+            },
+            {
+              "speaker": "Sandra Wells, RN, CDE",
+              "text": "No problem, I'll put in the referral and they'll reach out to you. We'll recheck your A1c in about three months. Based on what you're telling me, I expect a solid improvement."
+            },
+            {
+              "speaker": "Marcus Reed",
+              "text": "Good to hear. Thanks for checking in, Sandra."
+            },
+            {
+              "speaker": "Sandra Wells, RN, CDE",
+              "text": "My pleasure, Marcus. You're off to a great start. Call anytime with questions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pt-0008",
+      "mrn": "MRN-54127",
+      "demographics": {
+        "firstName": "Olivia",
+        "lastName": "Park",
+        "dateOfBirth": "2000-04-27",
+        "age": 26,
+        "sex": "female",
+        "gender": "female",
+        "race": "Asian",
+        "ethnicity": "Not Hispanic or Latino",
+        "preferredLanguage": "English",
+        "maritalStatus": "Single"
+      },
+      "contact": {
+        "phone": "555-0490",
+        "email": "opark@example.com",
+        "address": {
+          "street": "850 Cedar Park Way Apt 12",
+          "city": "Torrance",
+          "state": "CA",
+          "zip": "90503"
+        }
+      },
+      "insurance": {
+        "provider": "Health Net",
+        "memberId": "HN-3340921",
+        "groupNumber": "GRP-7720",
+        "plan": "HMO",
+        "deductible": {
+          "individualAnnual": 1500,
+          "metToDate": 380,
+          "currency": "USD"
+        },
+        "outOfPocketMax": {
+          "individualAnnual": 7000,
+          "metToDate": 560
+        },
+        "coinsurance": "30%",
+        "copays": {
+          "primaryCareVisit": 25,
+          "specialistVisit": 50,
+          "emergencyRoom": 325,
+          "urgentCare": 50,
+          "genericRx": 10,
+          "brandRx": 45
+        }
+      },
+      "fsa": {
+        "hasAccount": true,
+        "annualContribution": 1000,
+        "currentBalance": 720,
+        "planYearEnd": "2026-12-31"
+      },
+      "emergencyContact": {
+        "name": "Grace Park",
+        "relationship": "Sister",
+        "phone": "555-0491"
+      },
+      "careTeam": {
+        "primaryCareProvider": "Dr. Laura Bennett, MD",
+        "specialists": [
+          "Dr. Nathan Wells, PsyD (Behavioral Health)"
+        ]
+      },
+      "allergies": [
+        {
+          "substance": "No known drug allergies",
+          "reaction": "N/A",
+          "severity": "N/A"
+        }
+      ],
+      "problemList": [
+        {
+          "condition": "Generalized anxiety disorder",
+          "icd10": "F41.1",
+          "status": "Active",
+          "onsetDate": "2024-02-11"
+        },
+        {
+          "condition": "Major depressive disorder, recurrent, mild",
+          "icd10": "F33.0",
+          "status": "Active",
+          "onsetDate": "2024-02-11"
+        }
+      ],
+      "medications": [
+        {
+          "name": "Sertraline",
+          "dose": "100 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Anxiety and depression",
+          "startDate": "2024-02-20",
+          "status": "Active"
+        }
+      ],
+      "vitals": {
+        "recordedDate": "2026-04-30",
+        "heightCm": 165,
+        "weightKg": 60.4,
+        "bmi": 22.2,
+        "bloodPressure": "112/68",
+        "heartRate": 70,
+        "respiratoryRate": 14,
+        "temperatureC": 36.6,
+        "oxygenSaturation": 99
+      },
+      "labResults": [
+        {
+          "test": "TSH",
+          "value": 2.1,
+          "unit": "mIU/L",
+          "referenceRange": "0.4-4.0",
+          "flag": "Normal",
+          "date": "2026-04-30"
+        },
+        {
+          "test": "Hemoglobin",
+          "value": 13.2,
+          "unit": "g/dL",
+          "referenceRange": "12.0-15.5",
+          "flag": "Normal",
+          "date": "2026-04-30"
+        }
+      ],
+      "encounters": [
+        {
+          "date": "2026-04-30",
+          "type": "Behavioral health follow-up",
+          "provider": "Dr. Nathan Wells, PsyD",
+          "chiefComplaint": "Medication and therapy review",
+          "summary": "Symptoms well managed on current dose. PHQ-9 and GAD-7 scores improved. Continuing weekly therapy."
+        },
+        {
+          "date": "2026-01-15",
+          "type": "Primary care visit",
+          "provider": "Dr. Laura Bennett, MD",
+          "chiefComplaint": "Annual physical",
+          "summary": "Healthy young adult. Mood stable on sertraline. Routine labs unremarkable."
+        }
+      ],
+      "immunizations": [
+        {
+          "vaccine": "Influenza",
+          "date": "2025-10-30"
+        },
+        {
+          "vaccine": "HPV (completed series)",
+          "date": "2017-05-12"
+        },
+        {
+          "vaccine": "COVID-19 booster",
+          "date": "2024-10-08"
+        }
+      ],
+      "carePlan": "Continue sertraline at current dose, weekly cognitive behavioral therapy, periodic PHQ-9 and GAD-7 monitoring, follow-up in 3 months.",
+      "chartNote": "26-year-old single female with generalized anxiety disorder and mild recurrent major depression, both well controlled on sertraline plus therapy. Functioning well at work. No safety concerns. Engaged in care.",
+      "callTranscripts": [
+        {
+          "id": "call-0008-01",
+          "date": "2026-04-22",
+          "type": "Behavioral health check-in",
+          "durationMinutes": 6,
+          "participants": [
+            {
+              "role": "Care Manager",
+              "name": "Tina Brooks, LCSW"
+            },
+            {
+              "role": "Patient",
+              "name": "Olivia Park"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Tina Brooks, LCSW",
+              "text": "Hi Olivia, this is Tina from the behavioral health team. I'm doing a quick check-in before your appointment with Dr. Wells next week. How have things been?"
+            },
+            {
+              "speaker": "Olivia Park",
+              "text": "Hi Tina. Honestly, pretty good. Work has been busy but manageable, and I've been keeping up with my therapy sessions."
+            },
+            {
+              "speaker": "Tina Brooks, LCSW",
+              "text": "That's great to hear. And how have you been feeling on the sertraline? Any side effects, or anything you've noticed?"
+            },
+            {
+              "speaker": "Olivia Park",
+              "text": "It's been steady. No side effects really. My sleep is better than it was last year."
+            },
+            {
+              "speaker": "Tina Brooks, LCSW",
+              "text": "Wonderful. Are you taking it consistently, around the same time each day?"
+            },
+            {
+              "speaker": "Olivia Park",
+              "text": "Yeah, every morning with breakfast. I haven't missed any."
+            },
+            {
+              "speaker": "Tina Brooks, LCSW",
+              "text": "Perfect. It sounds like things are in a good place. Do you have enough medication to get you to your next appointment, or do you need a refill?"
+            },
+            {
+              "speaker": "Olivia Park",
+              "text": "I have about a week left, so a refill would be good."
+            },
+            {
+              "speaker": "Tina Brooks, LCSW",
+              "text": "I'll make a note for Dr. Wells to send that to your pharmacy. Is there anything you'd like to focus on at your visit next week?"
+            },
+            {
+              "speaker": "Olivia Park",
+              "text": "Just maintaining, really. Maybe talking about managing stress when work gets heavy."
+            },
+            {
+              "speaker": "Tina Brooks, LCSW",
+              "text": "That's a good thing to bring up. I'll pass it along. Thanks for the update, Olivia, it sounds like you're doing really well."
+            },
+            {
+              "speaker": "Olivia Park",
+              "text": "Thanks, Tina. See you soon."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pt-0009",
+      "mrn": "MRN-46789",
+      "demographics": {
+        "firstName": "Frank",
+        "lastName": "Sullivan",
+        "dateOfBirth": "1958-01-22",
+        "age": 68,
+        "sex": "male",
+        "gender": "male",
+        "race": "White",
+        "ethnicity": "Not Hispanic or Latino",
+        "preferredLanguage": "English",
+        "maritalStatus": "Married"
+      },
+      "contact": {
+        "phone": "555-0533",
+        "email": "fsullivan58@example.com",
+        "address": {
+          "street": "1102 Hillcrest Dr",
+          "city": "Whittier",
+          "state": "CA",
+          "zip": "90601"
+        }
+      },
+      "insurance": {
+        "provider": "Medicare",
+        "memberId": "MED-6610229",
+        "groupNumber": "N/A",
+        "plan": "Part A + B + D",
+        "deductible": {
+          "individualAnnual": 257,
+          "metToDate": 257,
+          "currency": "USD"
+        },
+        "outOfPocketMax": {
+          "individualAnnual": null,
+          "metToDate": 3120
+        },
+        "coinsurance": "20%",
+        "copays": {
+          "primaryCareVisit": 0,
+          "specialistVisit": 0,
+          "emergencyRoom": 0,
+          "urgentCare": 0,
+          "genericRx": 3,
+          "brandRx": 38
+        }
+      },
+      "fsa": {
+        "hasAccount": false
+      },
+      "emergencyContact": {
+        "name": "Carol Sullivan",
+        "relationship": "Spouse",
+        "phone": "555-0534"
+      },
+      "careTeam": {
+        "primaryCareProvider": "Dr. Anita Rao, MD",
+        "specialists": [
+          "Dr. Marcus Lin, MD (Cardiology)"
+        ]
+      },
+      "allergies": [
+        {
+          "substance": "Aspirin",
+          "reaction": "Gastrointestinal bleeding",
+          "severity": "Severe"
+        }
+      ],
+      "problemList": [
+        {
+          "condition": "Coronary artery disease, status post myocardial infarction",
+          "icd10": "I25.2",
+          "status": "Active",
+          "onsetDate": "2026-01-08"
+        },
+        {
+          "condition": "Hyperlipidemia",
+          "icd10": "E78.5",
+          "status": "Active",
+          "onsetDate": "2015-03-20"
+        },
+        {
+          "condition": "Essential hypertension",
+          "icd10": "I10",
+          "status": "Active",
+          "onsetDate": "2012-06-11"
+        }
+      ],
+      "medications": [
+        {
+          "name": "Clopidogrel",
+          "dose": "75 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Post-MI antiplatelet",
+          "startDate": "2026-01-12",
+          "status": "Active"
+        },
+        {
+          "name": "Atorvastatin",
+          "dose": "80 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "CAD / hyperlipidemia",
+          "startDate": "2026-01-12",
+          "status": "Active"
+        },
+        {
+          "name": "Metoprolol succinate",
+          "dose": "100 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Post-MI / hypertension",
+          "startDate": "2026-01-12",
+          "status": "Active"
+        },
+        {
+          "name": "Lisinopril",
+          "dose": "20 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Post-MI / hypertension",
+          "startDate": "2026-01-12",
+          "status": "Active"
+        }
+      ],
+      "vitals": {
+        "recordedDate": "2026-05-06",
+        "heightCm": 175,
+        "weightKg": 84.5,
+        "bmi": 27.6,
+        "bloodPressure": "124/74",
+        "heartRate": 62,
+        "respiratoryRate": 16,
+        "temperatureC": 36.7,
+        "oxygenSaturation": 98
+      },
+      "labResults": [
+        {
+          "test": "LDL cholesterol",
+          "value": 68,
+          "unit": "mg/dL",
+          "referenceRange": "< 70",
+          "flag": "Normal",
+          "date": "2026-05-06"
+        },
+        {
+          "test": "Troponin",
+          "value": 0.01,
+          "unit": "ng/mL",
+          "referenceRange": "< 0.04",
+          "flag": "Normal",
+          "date": "2026-05-06"
+        },
+        {
+          "test": "Potassium",
+          "value": 4.3,
+          "unit": "mmol/L",
+          "referenceRange": "3.5-5.0",
+          "flag": "Normal",
+          "date": "2026-05-06"
+        }
+      ],
+      "encounters": [
+        {
+          "date": "2026-05-06",
+          "type": "Cardiology follow-up",
+          "provider": "Dr. Marcus Lin, MD",
+          "chiefComplaint": "Post-MI 4-month review",
+          "summary": "Recovering well. No chest pain. LDL at goal. Continuing cardiac rehab; exercise tolerance improving."
+        },
+        {
+          "date": "2026-01-08",
+          "type": "Hospital admission",
+          "provider": "Dr. Marcus Lin, MD",
+          "chiefComplaint": "Acute chest pain",
+          "summary": "ST-elevation MI treated with primary PCI and drug-eluting stent to LAD. Discharged on day 4 with guideline-directed therapy."
+        }
+      ],
+      "immunizations": [
+        {
+          "vaccine": "Influenza",
+          "date": "2025-10-07"
+        },
+        {
+          "vaccine": "Pneumococcal (PCV20)",
+          "date": "2025-02-19"
+        }
+      ],
+      "carePlan": "Dual cardiac risk reduction with antiplatelet and high-intensity statin, cardiac rehabilitation program, low-sodium heart-healthy diet, blood pressure and lipid monitoring, cardiology follow-up every 3 months in first year.",
+      "chartNote": "68-year-old married male, 4 months post anterior STEMI with LAD stent. Recovering well on guideline-directed medical therapy. Note aspirin allergy with prior GI bleed; clopidogrel used for antiplatelet coverage. Actively engaged in cardiac rehab. Spouse supportive.",
+      "callTranscripts": [
+        {
+          "id": "call-0009-01",
+          "date": "2026-05-07",
+          "type": "Cardiac rehab coordination call",
+          "durationMinutes": 6,
+          "participants": [
+            {
+              "role": "Cardiac Rehab Coordinator",
+              "name": "Greg Holloway, RN"
+            },
+            {
+              "role": "Patient",
+              "name": "Frank Sullivan"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Greg Holloway, RN",
+              "text": "Hi Frank, this is Greg from the cardiac rehab program. Calling to see how the sessions are going for you."
+            },
+            {
+              "speaker": "Frank Sullivan",
+              "text": "Hi Greg. They're going well. I was nervous at first, but I'm getting more comfortable on the treadmill each week."
+            },
+            {
+              "speaker": "Greg Holloway, RN",
+              "text": "That's exactly what we want to hear. Four months out from your heart attack, building that exercise tolerance back up is so important. Any chest discomfort or unusual shortness of breath during the workouts?"
+            },
+            {
+              "speaker": "Frank Sullivan",
+              "text": "No chest pain at all. I get a little winded, but the therapist says that's normal and expected."
+            },
+            {
+              "speaker": "Greg Holloway, RN",
+              "text": "It is. As long as there's no chest pain, dizziness, or that winded feeling lasting well after you stop, you're in good shape. Are you keeping up with your medications?"
+            },
+            {
+              "speaker": "Frank Sullivan",
+              "text": "Yes, all of them. The clopidogrel, the statin, the metoprolol, and the lisinopril. My wife Carol keeps me on schedule."
+            },
+            {
+              "speaker": "Greg Holloway, RN",
+              "text": "Good. And just to confirm for our records, you have an aspirin allergy, correct? You had a bleeding issue with it before."
+            },
+            {
+              "speaker": "Frank Sullivan",
+              "text": "That's right. That's why I'm on the clopidogrel instead."
+            },
+            {
+              "speaker": "Greg Holloway, RN",
+              "text": "Perfect, that's flagged in your chart. Your recent cholesterol numbers looked great, by the way. Dr. Lin will go over them at your visit. Keep doing what you're doing."
+            },
+            {
+              "speaker": "Frank Sullivan",
+              "text": "Will do. Thanks for checking in, Greg."
+            },
+            {
+              "speaker": "Greg Holloway, RN",
+              "text": "Anytime, Frank. See you at the next session."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pt-0010",
+      "mrn": "MRN-55470",
+      "demographics": {
+        "firstName": "Grace",
+        "lastName": "Mbeki",
+        "dateOfBirth": "1966-07-05",
+        "age": 59,
+        "sex": "female",
+        "gender": "female",
+        "race": "Black or African American",
+        "ethnicity": "Not Hispanic or Latino",
+        "preferredLanguage": "English",
+        "maritalStatus": "Married"
+      },
+      "contact": {
+        "phone": "555-0571",
+        "email": "gmbeki@example.com",
+        "address": {
+          "street": "476 Riverbend Rd",
+          "city": "Compton",
+          "state": "CA",
+          "zip": "90220"
+        }
+      },
+      "insurance": {
+        "provider": "Molina Healthcare",
+        "memberId": "MOL-4408832",
+        "groupNumber": "GRP-9901",
+        "plan": "Medicaid Managed Care",
+        "deductible": {
+          "individualAnnual": 0,
+          "metToDate": 0,
+          "currency": "USD"
+        },
+        "outOfPocketMax": {
+          "individualAnnual": 0,
+          "metToDate": 0
+        },
+        "coinsurance": "0%",
+        "copays": {
+          "primaryCareVisit": 0,
+          "specialistVisit": 0,
+          "emergencyRoom": 0,
+          "urgentCare": 0,
+          "genericRx": 0,
+          "brandRx": 0
+        }
+      },
+      "fsa": {
+        "hasAccount": false
+      },
+      "emergencyContact": {
+        "name": "Samuel Mbeki",
+        "relationship": "Spouse",
+        "phone": "555-0572"
+      },
+      "careTeam": {
+        "primaryCareProvider": "Dr. James Okafor, MD",
+        "specialists": [
+          "Dr. Priya Shah, MD (Nephrology)",
+          "Dr. Priya Shah, MD (Endocrinology)"
+        ]
+      },
+      "allergies": [
+        {
+          "substance": "Iodinated contrast",
+          "reaction": "Hives and bronchospasm",
+          "severity": "Severe"
+        }
+      ],
+      "problemList": [
+        {
+          "condition": "Chronic kidney disease, stage 4",
+          "icd10": "N18.4",
+          "status": "Active",
+          "onsetDate": "2024-08-15"
+        },
+        {
+          "condition": "Type 2 diabetes mellitus with nephropathy",
+          "icd10": "E11.21",
+          "status": "Active",
+          "onsetDate": "2010-05-09"
+        },
+        {
+          "condition": "Anemia of chronic kidney disease",
+          "icd10": "D63.1",
+          "status": "Active",
+          "onsetDate": "2025-01-20"
+        },
+        {
+          "condition": "Essential hypertension",
+          "icd10": "I10",
+          "status": "Active",
+          "onsetDate": "2008-11-03"
+        }
+      ],
+      "medications": [
+        {
+          "name": "Insulin glargine",
+          "dose": "26 units",
+          "frequency": "Once daily at bedtime",
+          "route": "Subcutaneous",
+          "prescribedFor": "Type 2 diabetes",
+          "startDate": "2022-06-14",
+          "status": "Active"
+        },
+        {
+          "name": "Insulin aspart",
+          "dose": "Sliding scale",
+          "frequency": "With meals",
+          "route": "Subcutaneous",
+          "prescribedFor": "Type 2 diabetes",
+          "startDate": "2022-06-14",
+          "status": "Active"
+        },
+        {
+          "name": "Amlodipine",
+          "dose": "10 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Hypertension",
+          "startDate": "2019-04-22",
+          "status": "Active"
+        },
+        {
+          "name": "Losartan",
+          "dose": "100 mg",
+          "frequency": "Once daily",
+          "route": "Oral",
+          "prescribedFor": "Hypertension / renal protection",
+          "startDate": "2019-04-22",
+          "status": "Active"
+        },
+        {
+          "name": "Erythropoietin",
+          "dose": "10000 units",
+          "frequency": "Once weekly",
+          "route": "Subcutaneous",
+          "prescribedFor": "Anemia of CKD",
+          "startDate": "2025-02-01",
+          "status": "Active"
+        },
+        {
+          "name": "Sodium bicarbonate",
+          "dose": "650 mg",
+          "frequency": "Twice daily",
+          "route": "Oral",
+          "prescribedFor": "Metabolic acidosis",
+          "startDate": "2025-03-10",
+          "status": "Active"
+        }
+      ],
+      "vitals": {
+        "recordedDate": "2026-05-12",
+        "heightCm": 169,
+        "weightKg": 78.9,
+        "bmi": 27.6,
+        "bloodPressure": "146/88",
+        "heartRate": 74,
+        "respiratoryRate": 18,
+        "temperatureC": 36.8,
+        "oxygenSaturation": 97
+      },
+      "labResults": [
+        {
+          "test": "eGFR",
+          "value": 22,
+          "unit": "mL/min/1.73m2",
+          "referenceRange": "> 60",
+          "flag": "Low",
+          "date": "2026-05-12"
+        },
+        {
+          "test": "Creatinine",
+          "value": 2.9,
+          "unit": "mg/dL",
+          "referenceRange": "0.6-1.1",
+          "flag": "High",
+          "date": "2026-05-12"
+        },
+        {
+          "test": "Hemoglobin",
+          "value": 9.8,
+          "unit": "g/dL",
+          "referenceRange": "12.0-15.5",
+          "flag": "Low",
+          "date": "2026-05-12"
+        },
+        {
+          "test": "Potassium",
+          "value": 5.3,
+          "unit": "mmol/L",
+          "referenceRange": "3.5-5.0",
+          "flag": "High",
+          "date": "2026-05-12"
+        },
+        {
+          "test": "HbA1c",
+          "value": 7.2,
+          "unit": "%",
+          "referenceRange": "< 5.7",
+          "flag": "High",
+          "date": "2026-05-12"
+        }
+      ],
+      "encounters": [
+        {
+          "date": "2026-05-12",
+          "type": "Nephrology follow-up",
+          "provider": "Dr. Priya Shah, MD",
+          "chiefComplaint": "CKD stage 4 management",
+          "summary": "Renal function continues slow decline. Mildly elevated potassium addressed with dietary counseling. Discussed dialysis planning and transplant evaluation."
+        },
+        {
+          "date": "2026-02-25",
+          "type": "Primary care visit",
+          "provider": "Dr. James Okafor, MD",
+          "chiefComplaint": "Routine diabetes and BP check",
+          "summary": "Glycemic control acceptable. BP above goal; amlodipine continued. Coordinated care with nephrology."
+        }
+      ],
+      "immunizations": [
+        {
+          "vaccine": "Influenza",
+          "date": "2025-10-11"
+        },
+        {
+          "vaccine": "Pneumococcal (PCV20)",
+          "date": "2024-08-20"
+        },
+        {
+          "vaccine": "Hepatitis B (CKD series)",
+          "date": "2025-04-15"
+        }
+      ],
+      "carePlan": "Pre-dialysis CKD management, dietary potassium and phosphate restriction, anemia management with erythropoietin, blood pressure optimization, dialysis access planning and transplant evaluation referral, avoid iodinated contrast and nephrotoxic agents.",
+      "chartNote": "59-year-old married female with advanced (stage 4) diabetic kidney disease, anemia of CKD, and hypertension. Approaching need for renal replacement therapy; dialysis access planning and transplant workup underway. Severe iodinated contrast allergy flagged. Strong family support; engaged in shared decision-making.",
+      "callTranscripts": [
+        {
+          "id": "call-0010-01",
+          "date": "2026-05-13",
+          "type": "Nephrology nurse follow-up",
+          "durationMinutes": 8,
+          "participants": [
+            {
+              "role": "Nephrology Nurse",
+              "name": "Patricia Nolan, RN"
+            },
+            {
+              "role": "Patient",
+              "name": "Grace Mbeki"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Patricia Nolan, RN",
+              "text": "Hello, may I speak with Grace Mbeki? This is Patricia, the nephrology nurse from Dr. Shah's office."
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "Yes, this is Grace. Hello, Patricia."
+            },
+            {
+              "speaker": "Patricia Nolan, RN",
+              "text": "Hi Grace. I'm following up on your visit yesterday. Dr. Shah wanted me to go over your potassium result. It came back at 5.3, which is a little above the normal range."
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "Is that dangerous? I've been worried about it."
+            },
+            {
+              "speaker": "Patricia Nolan, RN",
+              "text": "It's mildly elevated, not an emergency, but it is something we want to bring down with your diet. High potassium can affect the heart rhythm if it climbs too far."
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "What foods should I be avoiding?"
+            },
+            {
+              "speaker": "Patricia Nolan, RN",
+              "text": "The big ones are bananas, oranges and orange juice, potatoes, tomatoes, and avocados. We'll have the dietitian send you a full list. Cooking potatoes by boiling and draining them helps lower the potassium too."
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "Okay. I do drink orange juice in the mornings. I'll stop that."
+            },
+            {
+              "speaker": "Patricia Nolan, RN",
+              "text": "That's a good change. Dr. Shah also wanted me to check in about the dialysis planning conversation you had. How are you feeling about that?"
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "It's a lot to take in. My husband Samuel was with me, and we've been talking it through."
+            },
+            {
+              "speaker": "Patricia Nolan, RN",
+              "text": "That's completely understandable, and it's good you have his support. Nothing happens overnight. The next step is just an appointment to discuss access options and the transplant evaluation. We'll go at your pace."
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "Thank you. That makes it feel less overwhelming."
+            },
+            {
+              "speaker": "Patricia Nolan, RN",
+              "text": "Of course, Grace. I'll get that potassium recheck scheduled and have the dietitian call you this week. Reach out anytime with questions."
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "I will. Thank you, Patricia."
+            }
+          ]
+        },
+        {
+          "id": "call-0010-02",
+          "date": "2026-02-25",
+          "type": "Appointment reminder call",
+          "durationMinutes": 3,
+          "participants": [
+            {
+              "role": "Scheduling Staff",
+              "name": "Diane Cho"
+            },
+            {
+              "role": "Patient",
+              "name": "Grace Mbeki"
+            }
+          ],
+          "dialogue": [
+            {
+              "speaker": "Diane Cho",
+              "text": "Hi, this is Diane calling from Dr. Okafor's office for Grace Mbeki."
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "Speaking."
+            },
+            {
+              "speaker": "Diane Cho",
+              "text": "Hi Grace, just a reminder that you have your diabetes and blood pressure check with Dr. Okafor tomorrow at 9:30 in the morning. Will you be able to make it?"
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "Yes, I'll be there."
+            },
+            {
+              "speaker": "Diane Cho",
+              "text": "Wonderful. Please come about 15 minutes early to update your paperwork, and bring a list of your current medications and any home blood pressure readings."
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "I have my readings written down. I'll bring them."
+            },
+            {
+              "speaker": "Diane Cho",
+              "text": "Perfect. We'll see you tomorrow, Grace. Have a good evening."
+            },
+            {
+              "speaker": "Grace Mbeki",
+              "text": "You too, thank you."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
