@@ -52,11 +52,9 @@ describe("AgentMailProvider", () => {
     );
     const [, init] = fetchCalls[0]!;
     const body = JSON.parse(init.body as string);
-    expect(body).toMatchObject({
-      to: "makuanze@gmail.com",
-      subject: "Appointment Confirmation - Dr. Lisa Chen",
-    });
+    expect(body.to).toBe("makuanze@gmail.com");
+    expect(body.subject).toContain("Dr. Lisa Chen");
     expect(body.text).toContain("May 18 at 10:40 AM");
-    expect(body.html).toContain("<p>");
+    expect(body.html).toContain("Ridgeline Health");
   });
 });

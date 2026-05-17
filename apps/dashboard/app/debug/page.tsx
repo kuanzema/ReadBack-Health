@@ -18,6 +18,12 @@ const tools: { title: string; description: string; href: string }[] = [
       "Health, fetch, search, and save probes against the Supermemory-backed API.",
     href: "/debug/supermemory",
   },
+  {
+    title: "AgentMail",
+    description:
+      "Send a templated follow-up email (or SMS via AgentPhone) through the follow-up service end-to-end.",
+    href: "/debug/agentmail",
+  },
 ];
 
 export default function DebugIndexPage() {
