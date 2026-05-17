@@ -1,11 +1,13 @@
-import { Bell, Search } from "lucide-react";
+import { Bell } from "lucide-react";
 import Link from "next/link";
 
 import { RidgelineLogo } from "@/components/brand/ridgeline-logo";
 import { OrganizationSwitcher } from "@/components/chrome/organization-switcher";
+import { PatientSearch, type PatientSearchEntry } from "@/components/chrome/patient-search";
 import { UserButton } from "@/components/chrome/user-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { getAllPatients, deriveTask } from "@/lib/patients";
 
 type NavItem = { label: string; href: string; active?: boolean };
 
@@ -59,21 +61,7 @@ export function AppHeader() {
 
       {/* Search */}
       <div className="ml-auto flex max-w-md flex-1 items-center md:ml-6">
-        <label className="group relative flex w-full items-center">
-          <Search
-            aria-hidden
-            className="absolute left-2.5 h-3.5 w-3.5 text-muted-foreground/80 transition-colors group-focus-within:text-foreground"
-          />
-          <input
-            type="search"
-            placeholder="Search patients, MRN, or notes…"
-            aria-label="Search"
-            className="h-8 w-full rounded-md border border-border/70 bg-muted/40 pl-8 pr-12 text-[12.5px] text-foreground placeholder:text-muted-foreground/80 transition-colors hover:bg-muted/60 focus:bg-card focus:outline-none focus:ring-[3px] focus:ring-ring/30"
-          />
-          <kbd className="pointer-events-none absolute right-1.5 hidden h-5 select-none items-center gap-1 rounded border border-border/60 bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:flex">
-            ⌘K
-          </kbd>
-        </label>
+        <PatientSearch patients={buildSearchEntries()} />
       </div>
 
       {/* Right cluster */}
@@ -99,4 +87,15 @@ export function AppHeader() {
       </div>
     </header>
   );
+}
+
+function buildSearchEntries(): PatientSearchEntry[] {
+  return getAllPatients().map((p) => ({
+    id: p.id,
+    name: `${p.demographics.firstName} ${p.demographics.lastName}`,
+    mrn: p.mrn,
+    language: p.demographics.preferredLanguage,
+    primaryCondition: p.problemList[0]?.condition ?? "",
+    taskType: deriveTask(p).taskType,
+  }));
 }
