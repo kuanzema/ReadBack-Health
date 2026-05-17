@@ -370,7 +370,13 @@ def _assistant_config() -> dict[str, Any]:
     # See call 019e3734 (2026-05-17) for the failure mode that drove this.
     model_cfg: dict[str, Any] = {
         "provider": "google",
-        "model": "gemini-2.5-flash-native-audio-preview-12-2025",
+        # NOTE: Vapi's allowlist for google models (as of 2026-05-17) does NOT
+        # include gemini-2.5-flash-native-audio-preview-12-2025. The only
+        # realtime/Live-capable Gemini model in Vapi's allowed values is
+        # gemini-2.0-flash-realtime-exp. Trying a newer model name returns
+        # "assistant-request-returned-invalid-assistant" with a list of
+        # supported model names — that's how this constant was discovered.
+        "model": "gemini-2.0-flash-realtime-exp",
         "messages": [{"role": "system", "content": SYSTEM_PROMPT}],
         "tools": tools,
         # Google's native voice (Puck = upbeat, multilingual). Other
