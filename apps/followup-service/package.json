@@ -1,0 +1,17 @@
+{
+  "name": "@readback/followup-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json",
+    "test": "echo \"No tests yet for followup-service\""
+  },
+  "dependencies": {
+    "@readback/config": "workspace:*",
+    "@readback/contracts": "workspace:*",
+    "@readback/domain": "workspace:*",
+    "@readback/fixtures": "workspace:*"
+  }
+}

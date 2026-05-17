@@ -1,0 +1,17 @@
+{
+  "name": "@readback/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo \"Next.js app not scaffolded yet\"",
+    "check": "echo \"Next.js app not scaffolded yet\"",
+    "test": "echo \"No tests yet for dashboard\""
+  },
+  "dependencies": {
+    "@readback/config": "workspace:*",
+    "@readback/contracts": "workspace:*",
+    "@readback/domain": "workspace:*",
+    "@readback/fixtures": "workspace:*"
+  }
+}
