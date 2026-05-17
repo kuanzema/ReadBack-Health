@@ -1,5 +1,10 @@
 import { Suspense } from "react";
 
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable";
 import { CalendarPanel } from "@/components/workbench/calendar-panel";
 import { CallControls } from "@/components/workbench/call-controls";
 import { LiveContext } from "@/components/workbench/live-context";
@@ -25,30 +30,45 @@ export default async function Workbench({ searchParams }: PageProps) {
 
   return (
     <CallSessionProvider>
-      <main className="flex h-screen overflow-hidden bg-background">
-        <PatientQueue tasks={queue} selectedId={selectedId} />
+      <main className="h-full overflow-hidden bg-background">
+        <ResizablePanelGroup orientation="horizontal" className="h-full">
+          <ResizablePanel id="queue" defaultSize="20%" minSize="12%" maxSize="40%">
+            <PatientQueue tasks={queue} selectedId={selectedId} />
+          </ResizablePanel>
 
-        <section className="flex-1 overflow-y-auto">
-          {patient ? (
-            <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
-              <PatientProfile patient={patient} />
-              <CallControls patient={patient} taskId={task?.id} />
-              {/* key by patient.id so LiveContext fully remounts on switch —
-                  avoids stale search hits leaking across patients */}
-              <LiveContext key={patient.id} />
-              <div className="grid gap-4 md:grid-cols-2">
-                <Suspense fallback={<MemoryCardSkeleton />} key={patient.id}>
-                  <MemoryCard patient={patient} />
-                </Suspense>
-                <TranscriptPanel patient={patient} />
-              </div>
-            </div>
-          ) : (
-            <EmptyState patientCount={getAllPatients().length} />
+          <ResizableHandle withHandle />
+
+          <ResizablePanel id="main" defaultSize={patient ? "55%" : "80%"} minSize="30%">
+            <section className="h-full overflow-y-auto">
+              {patient ? (
+                <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
+                  <PatientProfile patient={patient} />
+                  <CallControls patient={patient} taskId={task?.id} />
+                  {/* key by patient.id so LiveContext fully remounts on switch —
+                      avoids stale search hits leaking across patients */}
+                  <LiveContext key={patient.id} />
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Suspense fallback={<MemoryCardSkeleton />} key={patient.id}>
+                      <MemoryCard patient={patient} />
+                    </Suspense>
+                    <TranscriptPanel patient={patient} />
+                  </div>
+                </div>
+              ) : (
+                <EmptyState patientCount={getAllPatients().length} />
+              )}
+            </section>
+          </ResizablePanel>
+
+          {patient && (
+            <>
+              <ResizableHandle withHandle />
+              <ResizablePanel id="calendar" defaultSize="25%" minSize="15%" maxSize="40%">
+                <CalendarPanel patient={patient} />
+              </ResizablePanel>
+            </>
           )}
-        </section>
-
-        {patient && <CalendarPanel patient={patient} />}
+        </ResizablePanelGroup>
       </main>
     </CallSessionProvider>
   );

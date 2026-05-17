@@ -19,13 +19,22 @@ const priorityVariant: Record<CallTask["priority"], "default" | "secondary" | "d
 
 export function PatientQueue({ tasks, selectedId }: PatientQueueProps) {
   return (
-    <aside className="flex h-full w-80 shrink-0 flex-col border-r bg-card">
-      <header className="flex items-baseline justify-between border-b px-4 py-3">
-        <h2 className="text-sm font-semibold tracking-tight">Today&rsquo;s Calls</h2>
-        <span className="text-xs text-muted-foreground">{tasks.length} patients</span>
+    <aside className="flex h-full w-full min-w-0 flex-col border-r border-border/70 bg-sidebar">
+      <header className="flex items-baseline justify-between border-b border-border/70 px-4 py-3">
+        <div className="flex flex-col">
+          <h2 className="text-[13px] font-semibold tracking-tight text-foreground">
+            Today&rsquo;s Calls
+          </h2>
+          <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            Outreach queue
+          </p>
+        </div>
+        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          {tasks.length}
+        </span>
       </header>
       <ScrollArea className="flex-1">
-        <ul className="p-2">
+        <ul className="space-y-0.5 p-2">
           {tasks.map((task) => {
             const active = task.patientId === selectedId;
             return (
@@ -33,10 +42,18 @@ export function PatientQueue({ tasks, selectedId }: PatientQueueProps) {
                 <Link
                   href={`/?patient=${task.patientId}`}
                   className={
-                    "block rounded-md px-3 py-3 transition-colors hover:bg-accent " +
-                    (active ? "bg-accent" : "")
+                    "group relative block rounded-lg px-3 py-2.5 transition-colors " +
+                    (active
+                      ? "bg-accent text-accent-foreground"
+                      : "hover:bg-muted/60")
                   }
                 >
+                  {active && (
+                    <span
+                      aria-hidden
+                      className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-[var(--brand)]"
+                    />
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">{task.patientName}</span>
                     <div className="flex shrink-0 items-center gap-1.5">
