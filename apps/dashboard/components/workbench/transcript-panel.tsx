@@ -34,7 +34,7 @@ function HistoricalTranscript({ patient }: { patient: Patient }) {
   const historical = patient.callTranscripts[0];
 
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">Most Recent Call</CardTitle>
@@ -46,11 +46,13 @@ function HistoricalTranscript({ patient }: { patient: Patient }) {
           {historical?.type ?? "No prior call on file"}
         </p>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 min-h-0">
         {!historical ? (
-          <p className="text-sm text-muted-foreground">
-            When a call starts, transcript will stream here in real time.
-          </p>
+          <div className="flex h-full items-center">
+            <p className="text-sm text-muted-foreground">
+              When a call starts, transcript will stream here in real time.
+            </p>
+          </div>
         ) : (
           <TranscriptList turns={historical.dialogue} patient={patient} live={false} />
         )}
@@ -102,7 +104,7 @@ function LiveTranscript({ patient }: { patient: Patient }) {
   const liveTurns = liveScript.slice(0, count);
 
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">Live Transcript</CardTitle>
@@ -117,7 +119,7 @@ function LiveTranscript({ patient }: { patient: Patient }) {
             : "Transcript streaming from AgentPhone"}
         </p>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 min-h-0">
         <TranscriptList turns={liveTurns} patient={patient} live />
       </CardContent>
     </Card>
@@ -144,7 +146,7 @@ function TranscriptList({
   }, [turns.length, live]);
 
   return (
-    <ScrollArea className="h-64 pr-4">
+    <ScrollArea className="h-full pr-4">
       <div ref={scrollRef} className="h-full">
         {turns.length === 0 ? (
           <p className="text-sm text-muted-foreground">Connecting…</p>
