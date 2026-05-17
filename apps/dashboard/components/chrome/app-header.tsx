@@ -1,4 +1,5 @@
 import { Bell, Search } from "lucide-react";
+import Link from "next/link";
 
 import { RidgelineLogo } from "@/components/brand/ridgeline-logo";
 import { OrganizationSwitcher } from "@/components/chrome/organization-switcher";
@@ -20,7 +21,13 @@ export function AppHeader() {
     <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-4 border-b border-border/70 bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       {/* Brand */}
       <div className="flex items-center gap-3">
-        <RidgelineLogo showWordmark />
+        <Link
+          href="/"
+          aria-label="Ridgeline Health — CareOps Workbench home"
+          className="-mx-1 rounded-md px-1 py-0.5 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
+          <RidgelineLogo showWordmark />
+        </Link>
         <div className="hidden h-6 w-px bg-border lg:block" />
         <OrganizationSwitcher className="hidden lg:inline-flex" />
       </div>
