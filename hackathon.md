@@ -8,6 +8,80 @@ Ship one demo that works end to end for a 3-person team:
 
 This guide is the working agreement for the team and for all Codex/Claude sessions.
 
+## Technology Stack
+
+This is a one-day hackathon stack. Use the minimum tools needed to make the live loop work.
+
+### Core
+- **Package manager:** `pnpm` workspaces.
+- **Language:** TypeScript everywhere possible.
+- **Runtime:** Node.js services.
+- **Monorepo:** `apps/` and `packages/`.
+- **Contracts:** TypeScript plus Zod schemas in `packages/contracts/`.
+- **Structured data:** Supabase/Postgres for patients, appointments, call sessions, transcript events, follow-up logs, and operator actions.
+- **Memory/context:** Supermemory for summaries, preferences, language history, and frustration notes.
+- **Identity and appointments:** keep in Supabase/Postgres, not in memory storage.
+
+### Alison: Call Agent
+- **App:** `apps/call-agent`.
+- **Voice bridge:** OpenAI Realtime.
+- **Primary model:** `gpt-realtime-2`.
+- **Translation option:** `gpt-realtime-translate` only if the direct translation path is faster to wire for Chinese <-> English.
+- **Patient phone leg:** AgentPhone.
+- **Service shape:** small Node.js + TypeScript service owning per-`call_id` session state.
+- **Staff audio:** WebRTC or streamed audio relay, whichever is fastest to prove live.
+- **Escalation:** plain config in `docs/escalation-rules.md` or `packages/config/`, not retrieval.
+
+### Kuanze: Follow-up and Payments
+- **App:** `apps/followup-service`.
+- **Email:** AgentMail.
+- **SMS:** AgentPhone.
+- **Service shape:** Node.js + TypeScript.
+- **Stripe:** P2 only for copay quote, payment link, or display. Do not put Stripe in the critical path.
+
+### Jonathan: Dashboard and Management
+- **Apps:** `apps/dashboard` and `apps/management-api`.
+- **Frontend:** Next.js, React, Tailwind CSS, shadcn/ui.
+- **Live updates:** SSE first. Use WebSocket only if simple SSE cannot support the demo.
+- **Management actions:** simple HTTP endpoints keyed by `call_id`.
+
+### Python Policy
+- Do not split the product into Python services by default.
+- Python is allowed for speed if it is clearly faster for one-off audio experiments, data generation, or test scripts.
+- If Python is used, keep it in `scripts/python/`, create a local `.venv`, and add a small `requirements.txt` beside the script.
+- Do not make Python part of the critical demo path unless TypeScript blocks the team.
+
+### Optional, Not Core
+- **Moss:** only if there is a real retrieval use case.
+- **Browser Use or Playwright:** only if the demo truly needs scheduler automation.
+- **LiveKit:** only if the telephony/audio path forces it.
+
+### Sponsor Technology Coverage
+
+Include every sponsor technology intentionally, but do not let sponsor coverage turn into service sprawl.
+
+| Technology | Demo role | Critical path? | Owner |
+| --- | --- | --- | --- |
+| OpenAI Realtime | bilingual voice bridge with `gpt-realtime-2` or `gpt-realtime-translate` | Yes | Alison |
+| AgentPhone | patient phone leg and SMS follow-up | Yes | Alison / Kuanze |
+| AgentMail | email follow-up | Yes | Kuanze |
+| Supabase/Postgres | structured data for patients, appointments, calls, transcripts, follow-up logs, operator actions | Yes | Shared |
+| Supermemory | call summaries, preferences, language history, frustration notes | Yes, but lightweight | Alison / Jonathan |
+| Stripe | copay quote, payment link, or display-only payment status | No, P2 | Kuanze |
+| Moss | retrieval over docs or clinic policy only if needed | No | Shared |
+| Browser Use / Playwright | scheduler automation or E2E demo verification only if needed | No | Jonathan |
+| LiveKit | audio routing only if AgentPhone/OpenAI path needs it | No | Alison |
+
+### Do Not Do
+- No Python split unless absolutely necessary.
+- No Stripe in the critical path.
+- No Moss in the critical path.
+- No multi-service sprawl just to satisfy sponsor count.
+
+The practical stack is:
+
+`pnpm + TypeScript + Next.js + Node services + Zod contracts + Supabase + OpenAI Realtime + AgentPhone + AgentMail + Supermemory`
+
 ## Team Ownership
 
 ### Alison: Call Agent
@@ -40,7 +114,7 @@ apps/
   management-api/      # shared admin/control endpoints if needed
 
 packages/
-  contracts/           # shared types, JSON schemas, sample payloads
+  contracts/           # shared TypeScript types, Zod schemas, sample payloads
   domain/              # pure business rules, enums, helpers
   config/              # env parsing, shared config
   fixtures/            # fake patients, doctors, call scenarios
@@ -49,6 +123,7 @@ docs/
   demo-script.md
   escalation-rules.md
   architecture.md
+  env.md
 ```
 
 ## Concurrency Model
