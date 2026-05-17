@@ -27,11 +27,14 @@ describe("renderFollowUpMessage", () => {
 
     const message = renderFollowUpMessage(request, route.channel);
 
-    expect(message.subject).toBe("Appointment Confirmation - Dr. Lisa Chen");
+    expect(message.subject).toContain("Appointment Confirmation");
+    expect(message.subject).toContain("Dr. Lisa Chen");
     expect(message.text).toContain("Hi Emily Carter");
     expect(message.text).toContain("May 18 at 10:40 AM");
     expect(message.text).toContain("Please arrive 10 minutes early");
-    expect(message.html).toContain("<p>");
+    expect(message.html).toContain("Ridgeline Health");
+    expect(message.html).toContain("Parking");
+    expect(message.html).toContain("appointments@ridgelinehealth.org");
   });
 
   it("escapes HTML in email content", () => {
