@@ -54,9 +54,23 @@ class Settings(BaseSettings):
     moss_base_url: str | None = None
 
     # Google Gemini
+    # NOTE the two distinct model slots below:
+    #   google_gemini_model            - text chat (used by the deprecated
+    #                                    per-turn Gemini translation code,
+    #                                    kept until that path is removed)
+    #   google_gemini_translation_model- same (deprecated)
+    #   google_live_model              - the native-audio Live model that
+    #                                    Vapi uses inside /vapi/server for
+    #                                    the actual call leg. THIS is the
+    #                                    one to swap when upgrading to a
+    #                                    newer Live preview.
+    # google_live_voice picks the Google native voice name. Options as of
+    # 2026-05: Puck, Charon, Kore, Aoede, Fenrir, Leda, Orus, Zephyr.
     google_api_key: str | None = None
     google_gemini_model: str = "gemini-2.5-flash"
     google_gemini_translation_model: str = "gemini-2.5-flash"
+    google_live_model: str = "gemini-2.5-flash-native-audio-preview-12-2025"
+    google_live_voice: str = "Puck"
 
     # Vapi — multilingual existing-patient call line. The phone number's
     # serverUrl in the Vapi dashboard must point at /vapi/server on this
