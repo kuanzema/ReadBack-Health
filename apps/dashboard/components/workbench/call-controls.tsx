@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { formatPhone, initials } from "@/lib/format";
 import { useCallSession } from "@/lib/call-session";
 import type { Patient } from "@/lib/types";
 
@@ -16,20 +17,28 @@ interface CallControlsProps {
 
 const STATUS_LABEL: Record<string, string> = {
   idle: "Ready to call",
-  calling: "Dialing…",
+  calling: "Dialing",
   in_progress: "On call",
   ended: "Call ended",
   complete: "Complete",
   failed: "Call failed",
 };
 
-const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-  idle: "outline",
-  calling: "secondary",
-  in_progress: "default",
-  ended: "secondary",
-  complete: "outline",
-  failed: "destructive",
+// Status dot color: maps each call state to a semantic color token.
+// Keeping this here (vs the badge variant map) reads more deliberate than
+// a chunky filled badge wedged between the avatar and the name.
+const STATUS_DOT: Record<string, string> = {
+  idle: "bg-muted-foreground/50",
+  calling: "bg-amber-500",
+  in_progress: "bg-[var(--brand)]",
+  ended: "bg-muted-foreground/70",
+  complete: "bg-emerald-500",
+  failed: "bg-destructive",
+};
+
+const STATUS_PULSE: Record<string, boolean> = {
+  calling: true,
+  in_progress: true,
 };
 
 export function CallControls({ patient, taskId }: CallControlsProps) {
@@ -54,66 +63,99 @@ export function CallControls({ patient, taskId }: CallControlsProps) {
   };
 
   return (
-    <Card className="flex items-center justify-between gap-4 px-4 py-3">
-      <div className="flex items-center gap-3">
-        <Badge variant={STATUS_VARIANT[status]} className="text-[10px] uppercase tracking-wide">
-          {STATUS_LABEL[status]}
-        </Badge>
-        <div className="text-sm">
-          <p className="font-medium">{labelFor(status, fullName)}</p>
-          <p className="text-xs text-muted-foreground">
-            {saveSubtitle(saveStatus) ??
-              subtitleFor(status, patient, duration, session.simulated, session.error)}
-          </p>
+    <Card size="sm" className="px-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        {/* Identity block: avatar + name + phone/language. Left-aligned so the
+            name reads as the primary heading without a badge interrupting it. */}
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <Avatar>
+            <AvatarFallback className="bg-[var(--brand-soft)] text-[11px] font-medium text-[var(--brand-deep)] dark:bg-[var(--brand)]/15 dark:text-[var(--brand)]">
+              {initials(patient.demographics.firstName, patient.demographics.lastName)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-sm font-medium text-foreground">
+              {labelFor(status, fullName)}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              {saveSubtitle(saveStatus) ??
+                subtitleFor(status, patient, duration, session.simulated, session.error)}
+            </p>
+          </div>
         </div>
-      </div>
-      <div className="flex gap-2">
-        {status === "idle" && (
-          <Button onClick={() => session.startCall(patient.id, taskId)}>Call patient</Button>
-        )}
-        {status === "calling" && (
-          <Button disabled variant="secondary">
-            Dialing…
-          </Button>
-        )}
-        {status === "in_progress" && (
-          <Button onClick={session.endCall} variant="destructive">
-            End call
-          </Button>
-        )}
-        {status === "ended" && (
-          <>
-            <Button variant="outline" onClick={() => session.startCall(patient.id, taskId)}>
-              Call again
-            </Button>
-            {saveStatus.kind === "saved" ? (
-              <Button variant="outline" disabled>
-                ✓ Saved to memory
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                onClick={handleSave}
-                disabled={saveStatus.kind === "saving"}
-              >
-                {saveStatus.kind === "saving" ? "Saving…" : "Save to memory"}
+
+        {/* Status indicator + actions, right-aligned and wrapping together
+            so the multi-button "ended" state stays composed at narrow widths. */}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+          <StatusIndicator status={status} />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {status === "idle" && (
+              <Button onClick={() => session.startCall(patient.id, taskId)}>Call patient</Button>
+            )}
+            {status === "calling" && (
+              <Button disabled variant="secondary">
+                Dialing…
               </Button>
             )}
-            <Button onClick={session.markComplete}>Mark complete</Button>
-          </>
-        )}
-        {status === "complete" && (
-          <Button variant="outline" onClick={session.reset}>
-            New call
-          </Button>
-        )}
-        {status === "failed" && (
-          <Button onClick={() => session.startCall(patient.id, taskId)} variant="outline">
-            Retry
-          </Button>
-        )}
+            {status === "in_progress" && (
+              <Button onClick={session.endCall} variant="destructive">
+                End call
+              </Button>
+            )}
+            {status === "ended" && (
+              <>
+                <Button variant="outline" onClick={() => session.startCall(patient.id, taskId)}>
+                  Call again
+                </Button>
+                {saveStatus.kind === "saved" ? (
+                  <Button variant="outline" disabled>
+                    ✓ Saved to memory
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    onClick={handleSave}
+                    disabled={saveStatus.kind === "saving"}
+                  >
+                    {saveStatus.kind === "saving" ? "Saving…" : "Save to memory"}
+                  </Button>
+                )}
+                <Button onClick={session.markComplete}>Mark complete</Button>
+              </>
+            )}
+            {status === "complete" && (
+              <Button variant="outline" onClick={session.reset}>
+                New call
+              </Button>
+            )}
+            {status === "failed" && (
+              <Button onClick={() => session.startCall(patient.id, taskId)} variant="outline">
+                Retry
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
     </Card>
+  );
+}
+
+function StatusIndicator({ status }: { status: string }) {
+  const dot = STATUS_DOT[status] ?? "bg-muted-foreground/50";
+  const pulses = STATUS_PULSE[status];
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <span className="relative inline-flex size-1.5">
+        {pulses && (
+          <span
+            aria-hidden
+            className={`absolute inset-0 inline-flex animate-ping rounded-full opacity-60 ${dot}`}
+          />
+        )}
+        <span aria-hidden className={`relative inline-flex size-1.5 rounded-full ${dot}`} />
+      </span>
+      {STATUS_LABEL[status]}
+    </span>
   );
 }
 
@@ -156,7 +198,7 @@ function subtitleFor(
   simulated: boolean,
   error: string | null,
 ): string {
-  const base = `${patient.contact.phone} · ${patient.demographics.preferredLanguage}`;
+  const base = `${formatPhone(patient.contact.phone)} · ${patient.demographics.preferredLanguage}`;
   if (error) return error;
   if (status === "in_progress") {
     return `${duration} · ${simulated ? "simulated" : "live"}`;
