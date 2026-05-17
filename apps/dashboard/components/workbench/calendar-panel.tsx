@@ -26,10 +26,14 @@ export function CalendarPanel({ patient }: CalendarPanelProps) {
   const pcp = patient.careTeam.primaryCareProvider;
 
   return (
-    <aside className="flex h-full w-80 shrink-0 flex-col border-l bg-card">
-      <header className="border-b px-4 py-3">
-        <h2 className="text-sm font-semibold tracking-tight">Scheduling</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">{pcp}</p>
+    <aside className="flex h-full w-full min-w-0 flex-col border-l border-border/70 bg-sidebar">
+      <header className="border-b border-border/70 px-4 py-3">
+        <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          Scheduling
+        </p>
+        <h2 className="mt-0.5 text-[13px] font-semibold tracking-tight text-foreground">
+          {pcp}
+        </h2>
       </header>
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
         <Card>
