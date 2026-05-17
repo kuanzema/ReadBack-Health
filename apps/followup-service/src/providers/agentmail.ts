@@ -73,6 +73,9 @@ function extractMessageId(body: unknown): string | undefined {
   if (typeof record.id === "string") {
     return record.id;
   }
+  if (typeof record.message_id === "string") {
+    return record.message_id;
+  }
   if (typeof data === "object" && data !== null && typeof (data as Record<string, unknown>).id === "string") {
     return (data as Record<string, string>).id;
   }
