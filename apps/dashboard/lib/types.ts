@@ -123,6 +123,8 @@ export interface Patient {
   carePlan: string;
   chartNote: string;
   callTranscripts: CallTranscript[];
+  /** "crowd" = registered via inbound demo call. Seed patients leave this undefined. */
+  intakeSource?: "seed" | "crowd";
 }
 
 export interface CallTask {

@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { DeleteIntakeButton } from "@/components/workbench/delete-intake-button";
 import { formatDate, formatPhone } from "@/lib/format";
 import type { Patient } from "@/lib/types";
 
@@ -31,9 +32,19 @@ export function PatientProfile({ patient }: PatientProfileProps) {
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-1.5">
-            <Badge variant="outline">{demographics.preferredLanguage}</Badge>
-            <Badge variant="outline">{insurance.provider}</Badge>
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            <div className="flex flex-wrap justify-end gap-1.5">
+              <Badge variant="outline">{demographics.preferredLanguage}</Badge>
+              {insurance.provider && <Badge variant="outline">{insurance.provider}</Badge>}
+              {patient.intakeSource === "crowd" && (
+                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold uppercase tracking-wider">
+                  Crowd intake
+                </Badge>
+              )}
+            </div>
+            {patient.intakeSource === "crowd" && (
+              <DeleteIntakeButton patientId={patient.id} patientName={fullName} />
+            )}
           </div>
         </div>
       </CardHeader>

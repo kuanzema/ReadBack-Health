@@ -78,6 +78,7 @@ export function rowToPatient(r: CrowdPatientRow): Patient {
       ? `New patient intake via phone. Stated reason: ${r.intake_reason}.`
       : "New patient — no chart yet.",
     callTranscripts: [],
+    intakeSource: r.intake_source,
   };
 }
 
@@ -277,6 +278,46 @@ export async function bookAppointment(
     provider_name: prov ? `Dr. ${prov.first_name ?? ""} ${prov.last_name ?? ""}`.trim() : null,
     location_name: loc?.name ?? null,
     appointment_type: (data.appointment_type as string) ?? "follow-up",
+  };
+}
+
+/**
+ * Delete a crowd-intake patient and release any appointments they had booked
+ * back to 'available'. Refuses to delete seed patients (the 10 demo rows).
+ *
+ * Returns the deleted patient row so the caller can log/display it.
+ */
+export async function deleteCrowdPatient(patientId: string): Promise<{ id: string; first_name: string; last_name: string } | null> {
+  const sb = getServerSupabase();
+
+  // Guard: only crowd patients are deletable. Look up first to reject seeds with a clear error.
+  const { data: existing, error: lookupErr } = await sb
+    .from("patients")
+    .select("id, first_name, last_name, intake_source")
+    .eq("id", patientId)
+    .maybeSingle();
+  if (lookupErr) throw new Error(`deleteCrowdPatient lookup failed: ${lookupErr.message}`);
+  if (!existing) return null;
+  if (existing.intake_source !== "crowd") {
+    throw new Error(`Refusing to delete seed patient ${patientId}`);
+  }
+
+  // Release any appointments back to 'available'.
+  const { error: releaseErr } = await sb
+    .from("appointments")
+    .update({ patient_id: null, status: "available", reason: null })
+    .eq("patient_id", patientId);
+  if (releaseErr) {
+    console.warn(`[deleteCrowdPatient] appointment release warning for ${patientId}:`, releaseErr.message);
+  }
+
+  const { error: delErr } = await sb.from("patients").delete().eq("id", patientId);
+  if (delErr) throw new Error(`deleteCrowdPatient delete failed: ${delErr.message}`);
+
+  return {
+    id: existing.id as string,
+    first_name: existing.first_name as string,
+    last_name: existing.last_name as string,
   };
 }
 
