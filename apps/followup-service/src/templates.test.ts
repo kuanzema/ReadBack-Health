@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import appointmentEmailRequest from "../../../packages/contracts/examples/followup-request.appointment-confirmed.email.en.json";
 import appointmentSmsRequest from "../../../packages/contracts/examples/followup-request.appointment-confirmed.sms.zh-CN.json";
+import appointmentSmsWithPaymentRequest from "../../../packages/contracts/examples/followup-request.appointment-confirmed.sms.zh-CN.with-payment.json";
 import { FollowUpRequestSchema } from "@readback/contracts";
 import { resolveFollowUpChannel } from "./channel-router";
 import { renderFollowUpMessage } from "./templates";
@@ -47,4 +48,13 @@ describe("renderFollowUpMessage", () => {
 
     expect(message.html).toContain("Emily &lt;Carter&gt;");
   });
+
+  it("adds a copay payment link when a quote is attached", () => {
+    const request = FollowUpRequestSchema.parse(appointmentSmsWithPaymentRequest);
+    const message = renderFollowUpMessage(request, "sms");
+
+    expect(message.text).toContain("预估自付额：$25.00");
+    expect(message.text).toContain("https://invoice.stripe.com/i/test_123");
+  });
+
 });

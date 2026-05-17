@@ -1,9 +1,15 @@
-import type { FollowUpResult } from "@readback/contracts";
-import type { FollowUpStore, IdempotencyClaim } from "./types";
+import type { FollowUpResult, PaymentQuote } from "@readback/contracts";
+import type {
+  FollowUpStore,
+  IdempotencyClaim,
+  PaymentQuoteClaim,
+} from "./types";
 
 export class MemoryFollowUpStore implements FollowUpStore {
   private readonly claimedKeys = new Set<string>();
   private readonly resultsByKey = new Map<string, FollowUpResult>();
+  private readonly claimedPaymentQuoteKeys = new Set<string>();
+  private readonly paymentQuotesByKey = new Map<string, PaymentQuote>();
 
   async claimIdempotencyKey(idempotencyKey: string): Promise<IdempotencyClaim> {
     if (this.claimedKeys.has(idempotencyKey)) {
@@ -25,5 +31,32 @@ export class MemoryFollowUpStore implements FollowUpStore {
     idempotencyKey: string,
   ): Promise<FollowUpResult | undefined> {
     return this.resultsByKey.get(idempotencyKey);
+  }
+
+  async claimPaymentQuoteKey(
+    idempotencyKey: string,
+  ): Promise<PaymentQuoteClaim> {
+    if (this.claimedPaymentQuoteKeys.has(idempotencyKey)) {
+      return {
+        claimed: false,
+        existingQuote: this.paymentQuotesByKey.get(idempotencyKey),
+      };
+    }
+
+    this.claimedPaymentQuoteKeys.add(idempotencyKey);
+    return { claimed: true };
+  }
+
+  async savePaymentQuote(
+    idempotencyKey: string,
+    quote: PaymentQuote,
+  ): Promise<void> {
+    this.paymentQuotesByKey.set(idempotencyKey, quote);
+  }
+
+  async getPaymentQuoteByKey(
+    idempotencyKey: string,
+  ): Promise<PaymentQuote | undefined> {
+    return this.paymentQuotesByKey.get(idempotencyKey);
   }
 }

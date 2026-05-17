@@ -1,0 +1,101 @@
+import {
+  PaymentQuoteRequestSchema,
+  type PaymentQuote,
+} from "@readback/contracts";
+import { createPaymentQuoteIdempotencyKeyFromRequest } from "./payments/idempotency";
+import type { PaymentProvider } from "./payments/types";
+import type { FollowUpStore } from "./store/types";
+
+export type CreatePaymentQuoteDependencies = {
+  provider: PaymentProvider;
+  store: FollowUpStore;
+  now?: () => Date;
+  createPaymentQuoteId?: () => string;
+};
+
+export class PaymentQuoteValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PaymentQuoteValidationError";
+  }
+}
+
+export async function createPaymentQuote(
+  input: unknown,
+  dependencies: CreatePaymentQuoteDependencies,
+): Promise<PaymentQuote> {
+  const parsed = PaymentQuoteRequestSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new PaymentQuoteValidationError(parsed.error.message);
+  }
+
+  const request = parsed.data;
+  const idempotencyKey = createPaymentQuoteIdempotencyKeyFromRequest(request);
+  const claim = await dependencies.store.claimPaymentQuoteKey(idempotencyKey);
+  if (
+    !claim.claimed &&
+    claim.existingQuote &&
+    claim.existingQuote.status !== "unavailable"
+  ) {
+    return claim.existingQuote;
+  }
+
+  const createdAt = (dependencies.now?.() ?? new Date()).toISOString();
+  const paymentQuoteId =
+    dependencies.createPaymentQuoteId?.() ?? defaultPaymentQuoteId();
+  const description =
+    request.description ??
+    `Copay for ${request.appointment.provider_name} appointment on ${request.appointment.start_display}`;
+
+  try {
+    const invoice = await dependencies.provider.createCopayInvoice({
+      payment_quote_id: paymentQuoteId,
+      call_id: request.call_id,
+      patient_id: request.patient_id,
+      patient_display_name: request.patient_display_name,
+      recipient: request.recipient,
+      clinic: request.clinic,
+      appointment: request.appointment,
+      description,
+      idempotency_key: idempotencyKey,
+    });
+
+    const quote: PaymentQuote = {
+      payment_quote_id: paymentQuoteId,
+      patient_id: request.patient_id,
+      appointment_id: request.appointment.appointment_id,
+      copay_cents: request.appointment.copay_cents,
+      currency: request.appointment.currency,
+      status: invoice.payment_url ? "link_created" : "estimated",
+      payment_url: invoice.payment_url,
+      provider: invoice.provider,
+      provider_payment_id: invoice.provider_payment_id,
+      provider_customer_id: invoice.provider_customer_id,
+      payment_status: invoice.payment_url ? "open" : undefined,
+      amount_paid_cents: 0,
+      created_at: createdAt,
+    };
+    await dependencies.store.savePaymentQuote(idempotencyKey, quote);
+    return quote;
+  } catch (error) {
+    const quote: PaymentQuote = {
+      payment_quote_id: paymentQuoteId,
+      patient_id: request.patient_id,
+      appointment_id: request.appointment.appointment_id,
+      copay_cents: request.appointment.copay_cents,
+      currency: request.appointment.currency,
+      status: "unavailable",
+      provider: dependencies.provider.name,
+      created_at: createdAt,
+      error_code: "payment_provider_error",
+      error_message:
+        error instanceof Error ? error.message : "Payment provider error",
+    };
+    await dependencies.store.savePaymentQuote(idempotencyKey, quote);
+    return quote;
+  }
+}
+
+function defaultPaymentQuoteId(): string {
+  return `pq_${Date.now()}`;
+}

@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  createPaymentProvider,
   createFollowUpDeliveryProvider,
   FollowUpConfigError,
   readFollowUpServiceConfig,
+  readStripePaymentConfig,
 } from "./config";
 
 describe("follow-up service config", () => {
@@ -13,6 +15,11 @@ describe("follow-up service config", () => {
       AGENTPHONE_NUMBER_ID: "number_123",
       AGENTMAIL_API_KEY: "mail_key",
       AGENTMAIL_INBOX_ID: "markma@agentmail.to",
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_123",
+      STRIPE_SECRET_KEY: "sk_test_123",
+      STRIPE_WEBHOOK_SECRET: "whsec_123",
+      STRIPE_PRICE_ID_COPAY: "price_123",
+      STRIPE_INVOICE_DAYS_UNTIL_DUE: "14",
     });
 
     expect(config).toEqual({
@@ -26,6 +33,15 @@ describe("follow-up service config", () => {
         apiBaseUrl: "https://api.agentmail.to/v0",
         apiKey: "mail_key",
         inboxId: "markma@agentmail.to",
+      },
+      stripe: {
+        apiBaseUrl: "https://api.stripe.com/v1",
+        publishableKey: "pk_test_123",
+        secretKey: "sk_test_123",
+        webhookSecret: "whsec_123",
+        copayPriceId: "price_123",
+        invoiceDaysUntilDue: 14,
+        requireTestMode: true,
       },
     });
   });
@@ -79,5 +95,86 @@ describe("follow-up service config", () => {
     );
     expect(provider.providerForChannel?.("sms")).toBe("agentphone");
     expect(provider.providerForChannel?.("email")).toBe("agentmail");
+  });
+
+  it("creates a test-mode Stripe payment provider when a test secret is set", async () => {
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const path = String(url);
+      if (path.endsWith("/customers")) {
+        return new Response(JSON.stringify({ id: "cus_test_1" }), {
+          status: 200,
+        });
+      }
+      if (path.endsWith("/invoiceitems")) {
+        return new Response(JSON.stringify({ id: "ii_test_1" }), {
+          status: 200,
+        });
+      }
+      if (path.endsWith("/invoices")) {
+        return new Response(JSON.stringify({ id: "in_test_1" }), {
+          status: 200,
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          id: "in_test_1",
+          amount_due: 2500,
+          hosted_invoice_url: "https://invoice.stripe.com/i/test_123",
+        }),
+        { status: 200 },
+      );
+    });
+
+    const provider = createPaymentProvider(
+      readFollowUpServiceConfig({
+        AGENTPHONE_API_KEY: "phone_key",
+        AGENTPHONE_AGENT_ID: "agent_123",
+        AGENTMAIL_API_KEY: "mail_key",
+        AGENTMAIL_INBOX_ID: "markma@agentmail.to",
+        STRIPE_API_BASE_URL: "https://stripe.test/v1",
+        STRIPE_SECRET_KEY: "sk_test_123",
+      }),
+      { fetch: fetchMock },
+    );
+
+    const result = await provider.createCopayInvoice({
+      payment_quote_id: "pq_1",
+      patient_id: "pat_1",
+      patient_display_name: "Emily Carter",
+      recipient: { email: "patient@example.com" },
+      appointment: {
+        appointment_id: "appt_1",
+        provider_name: "Dr. Lisa Chen",
+        location_name: "Downtown Clinic",
+        start_at: "2026-05-17T16:20:00Z",
+        start_display: "May 17 at 9:20 AM",
+        copay_cents: 2500,
+        currency: "USD",
+      },
+      description: "Copay for appointment",
+      idempotency_key: "pat_1:appt_1:copay:2500:USD",
+    });
+
+    expect(result).toMatchObject({
+      provider: "stripe",
+      provider_payment_id: "in_test_1",
+      provider_customer_id: "cus_test_1",
+      payment_url: "https://invoice.stripe.com/i/test_123",
+    });
+  });
+
+  it("reads Stripe payment config without delivery provider env vars", () => {
+    expect(
+      readStripePaymentConfig({
+        STRIPE_API_BASE_URL: "https://stripe.test/v1",
+        STRIPE_SECRET_KEY: "sk_test_123",
+        STRIPE_INVOICE_DAYS_UNTIL_DUE: "14",
+      }),
+    ).toMatchObject({
+      apiBaseUrl: "https://stripe.test/v1",
+      secretKey: "sk_test_123",
+      invoiceDaysUntilDue: 14,
+      requireTestMode: true,
+    });
   });
 });
