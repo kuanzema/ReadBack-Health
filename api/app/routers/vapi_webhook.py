@@ -370,23 +370,18 @@ def _assistant_config() -> dict[str, Any]:
     # See call 019e3734 (2026-05-17) for the failure mode that drove this.
     model_cfg: dict[str, Any] = {
         "provider": "google",
-        # NOTE: Vapi's allowlist for google models (as of 2026-05-17) does NOT
-        # include gemini-2.5-flash-native-audio-preview-12-2025. The only
-        # realtime/Live-capable Gemini model in Vapi's allowed values is
-        # gemini-2.0-flash-realtime-exp. Trying a newer model name returns
-        # "assistant-request-returned-invalid-assistant" with a list of
-        # supported model names — that's how this constant was discovered.
+        # Vapi's allowlist for google models (as of 2026-05-17) does NOT
+        # include gemini-2.5-flash-native-audio-preview-12-2025; the only
+        # realtime Gemini in their allowed values is gemini-2.0-flash-realtime-exp.
+        # The error message that drove this constant is captured in commit 51466c5.
         "model": "gemini-2.0-flash-realtime-exp",
         "messages": [{"role": "system", "content": SYSTEM_PROMPT}],
         "tools": tools,
-        # Google's native voice (Puck = upbeat, multilingual). Other
-        # options: Charon, Kore, Aoede, Fenrir, Leda, Orus, Zephyr.
-        # Voice cloning is not available on this path.
-        "realtimeConfig": {
-            "speechConfig": {
-                "voiceConfig": {"voiceName": "Puck"},
-            },
-        },
+        # realtimeConfig.speechConfig.voiceConfig.voiceName was rejected by
+        # Vapi's validator ("property voiceName should not exist"). Vapi's
+        # google-realtime wrapper doesn't expose voice selection at that
+        # path — falling back to Google's default voice. Revisit when Vapi
+        # documents the supported realtimeConfig schema.
     }
 
     return {
