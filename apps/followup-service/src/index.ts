@@ -16,6 +16,7 @@ export * from "./providers/channel-provider";
 export * from "./providers/mock";
 export * from "./providers/types";
 export * from "./store/memory";
+export * from "./store/supabase";
 export * from "./store/types";
 export * from "./stripe-webhook";
 export * from "./templates";

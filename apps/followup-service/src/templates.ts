@@ -238,6 +238,13 @@ function formatUsd(cents: number): string {
   }).format(cents / 100);
 }
 
+function paragraphsToHtml(text: string): string {
+  return text
+    .split(/\n{2,}/)
+    .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br />")}</p>`)
+    .join("");
+}
+
 function renderEnglishPlainTextEmail(
   request: FollowUpRequest,
   arrivalLine: string | undefined,

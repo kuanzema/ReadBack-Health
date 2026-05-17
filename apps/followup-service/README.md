@@ -23,10 +23,20 @@ Copay invoice path:
 5. `POST /webhooks/stripe` accepts Stripe invoice events, returns a paid/updated `dashboard_payload`, and sends a payment-success confirmation through the selected contact method when a copay invoice is paid.
 6. `FOLLOWUP_PAYMENT_PROVIDER=mock` uses a stable demo URL. `FOLLOWUP_PAYMENT_PROVIDER=stripe` uses Stripe test mode and rejects live secret keys by default.
 
+Persistence:
+
+- `FOLLOWUP_STORE_PROVIDER=memory` is the default local/demo mode.
+- `FOLLOWUP_STORE_PROVIDER=supabase` stores idempotency keys, follow-up results, and copay invoice status in Supabase/Postgres.
+- Apply `supabase/migrations/*_followup_store.sql` before enabling Supabase persistence.
+- Supabase mode requires `SUPABASE_URL` plus either `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`.
+
 Demo Stripe setup:
 
 ```bash
 FOLLOWUP_PAYMENT_PROVIDER=stripe
+FOLLOWUP_STORE_PROVIDER=supabase
+SUPABASE_URL=...
+SUPABASE_SERVICE_ROLE_KEY=...
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_REQUIRE_TEST_MODE=true
 FOLLOWUP_DELIVERY_PROVIDER=mock

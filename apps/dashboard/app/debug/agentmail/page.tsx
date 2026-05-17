@@ -5,8 +5,8 @@ export const metadata = {
   title: "AgentMail Debug · CareOps",
 };
 
-export default function AgentMailDebugPage() {
-  const patients = getAllPatients().map((p) => ({
+export default async function AgentMailDebugPage() {
+  const patients = (await getAllPatients()).map((p) => ({
     id: p.id,
     name: `${p.demographics.firstName} ${p.demographics.lastName}`,
     email: p.contact.email ?? "",

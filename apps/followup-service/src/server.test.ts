@@ -20,6 +20,10 @@ describe("createFollowUpServer", () => {
     "AGENTMAIL_API_KEY",
     "AGENTMAIL_INBOX_ID",
     "STRIPE_WEBHOOK_SECRET",
+    "FOLLOWUP_STORE_PROVIDER",
+    "SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_SECRET_KEY",
   ];
 
   afterEach(() => {
@@ -49,6 +53,18 @@ describe("createFollowUpServer", () => {
 
     expect(server.listening).toBe(false);
     server.close();
+  });
+
+  it("requires Supabase credentials when Supabase persistence is enabled", () => {
+    expect(() =>
+      createFollowUpServer({
+        env: {
+          FOLLOWUP_DELIVERY_PROVIDER: "mock",
+          FOLLOWUP_STORE_PROVIDER: "supabase",
+          SUPABASE_URL: "https://supabase.test",
+        },
+      }),
+    ).toThrow("SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SECRET_KEY");
   });
 
   it("responds to health checks and CORS preflight for browser dashboards", async () => {

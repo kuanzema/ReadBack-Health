@@ -21,6 +21,7 @@ import { MockPaymentProvider } from "./payments/mock";
 import type { DeliveryProvider } from "./providers/types";
 import type { PaymentProvider } from "./payments/types";
 import { MemoryFollowUpStore } from "./store/memory";
+import { createSupabaseFollowUpStoreFromEnv } from "./store/supabase";
 import type { FollowUpStore } from "./store/types";
 
 export type FollowUpServerOptions = {
@@ -52,7 +53,7 @@ export function createFollowUpServer(
   options: FollowUpServerOptions = {},
 ): Server {
   const env = options.env ?? process.env;
-  const store = options.store ?? new MemoryFollowUpStore();
+  const store = options.store ?? createStoreFromEnv(env);
   const provider = options.provider ?? createProviderFromEnv(env);
   const paymentProvider =
     options.paymentProvider ?? createPaymentProviderFromEnv(env);
@@ -230,6 +231,14 @@ function createPaymentProviderFromEnv(env: FollowUpServiceEnv): PaymentProvider 
   }
 
   return createPaymentProvider({ stripe: readStripePaymentConfig(env) });
+}
+
+function createStoreFromEnv(env: FollowUpServiceEnv): FollowUpStore {
+  if (env.FOLLOWUP_STORE_PROVIDER === "supabase") {
+    return createSupabaseFollowUpStoreFromEnv(env);
+  }
+
+  return new MemoryFollowUpStore();
 }
 
 async function toWebRequest(request: IncomingMessage): Promise<Request> {
