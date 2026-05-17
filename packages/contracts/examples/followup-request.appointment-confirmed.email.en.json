@@ -1,0 +1,27 @@
+{
+  "call_id": "call_2026_05_17_002",
+  "patient_id": "pat_emily_carter",
+  "patient_display_name": "Emily Carter",
+  "requested_channel": "email",
+  "preferred_contact_method": "email",
+  "language": "en",
+  "followup_reason": "appointment_confirmed",
+  "recipient": {
+    "phone_e164": "+14155550123",
+    "email": "makuanze@gmail.com"
+  },
+  "clinic": {
+    "name": "Redwood Family Health",
+    "arrival_minutes_early": 10
+  },
+  "appointment": {
+    "appointment_id": "appt_124",
+    "provider_name": "Dr. Lisa Chen",
+    "location_name": "Downtown Clinic",
+    "start_at": "2026-05-18T17:40:00Z",
+    "start_display": "May 18 at 10:40 AM",
+    "copay_cents": 2500,
+    "currency": "USD"
+  },
+  "summary": "Appointment confirmed. Patient requested email confirmation in English."
+}

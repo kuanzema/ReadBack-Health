@@ -30,7 +30,6 @@ AGENTPHONE_API_BASE_URL=https://api.agentphone.ai/v1
 AGENTPHONE_API_KEY=
 AGENTPHONE_AGENT_ID=
 AGENTPHONE_NUMBER_ID=
-AGENTPHONE_PHONE_NUMBER=
 AGENTPHONE_WEBHOOK_URL=
 AGENTPHONE_WEBHOOK_SECRET=
 ```
@@ -53,6 +52,14 @@ Request body:
 
 For this project, keep both `AGENTPHONE_AGENT_ID` and `AGENTPHONE_NUMBER_ID` explicit so setup is visible and reproducible.
 
+## Outbound SMS Readiness
+
+AgentPhone supports inbound SMS immediately, but outbound SMS from US 10-digit numbers may require 10DLC registration before sends are allowed. If `POST /v1/messages` returns `403`, verify:
+
+- The API key belongs to the account that owns the agent and number.
+- The `AGENTPHONE_AGENT_ID` has the `AGENTPHONE_NUMBER_ID` attached.
+- Outbound SMS / 10DLC registration is enabled for the number in AgentPhone.
+
 ## Webhooks
 
 AgentPhone docs describe real-time webhook events including:
@@ -61,6 +68,26 @@ AgentPhone docs describe real-time webhook events including:
 - `agent.call_ended`
 
 Webhook handling is not required for the first follow-up send path, but the env shape includes `AGENTPHONE_WEBHOOK_URL` and `AGENTPHONE_WEBHOOK_SECRET` so Alison/Kuanze can wire callbacks later.
+
+Local receiver paths:
+
+```text
+POST /webhooks/agentphone
+POST /webhooks/sms
+```
+
+Use `/webhooks/sms` if configuring through the AgentPhone dashboard field shown as `https://your-server.com/webhooks/sms`.
+
+AgentPhone sends HMAC signature headers:
+
+```text
+X-Webhook-Signature
+X-Webhook-Timestamp
+X-Webhook-ID
+X-Webhook-Event
+```
+
+When `AGENTPHONE_WEBHOOK_SECRET` is set, the follow-up service verifies signatures and rejects invalid requests. Duplicate `X-Webhook-ID` values are acknowledged without reprocessing.
 
 ## Adapter Rules
 

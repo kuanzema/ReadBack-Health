@@ -26,7 +26,7 @@ FollowUpResult
 Dashboard follow-up status
 ```
 
-This service is not responsible for call orchestration, translation, or dashboard state. It owns the final patient communication after an appointment is confirmed or an escalation follow-up is needed.
+This service is not responsible for call orchestration, translation, dashboard state, escalation, or clinical routing. It owns the final patient communication after an appointment is confirmed.
 
 ## Scope
 
@@ -51,7 +51,6 @@ idempotency_key = call_id + ":" + channel + ":" + appointment_id
 
 - Persist follow-up logs in Supabase/Postgres when shared DB setup is ready.
 - Add retry-safe statuses: `pending`, `sent`, `failed`, `skipped_duplicate`.
-- Add safe escalation follow-up copy for clinical routing.
 - Expose a simple HTTP endpoint:
 
 ```text
@@ -74,6 +73,7 @@ Do not put Stripe in the critical path. Payment is the last cherry on top after 
 - No call orchestration.
 - No OpenAI Realtime integration.
 - No dashboard UI.
+- No clinical routing follow-up.
 - No real clinical advice.
 - No full billing flow or payment collection.
 - No retry queue unless direct provider calls are unstable during testing.
@@ -490,10 +490,7 @@ USER FLOW COVERAGE
 [+] Appointment confirmed -> email follow-up
     +--> [GAP] [->E2E] request from dashboard/manual trigger produces email result
 
-[+] Clinical escalation -> safe follow-up
-    +--> [GAP] sends route-to-care-team copy, not medical advice
-
-COVERAGE: 0/25 planned paths tested before implementation
+COVERAGE: 0/24 planned paths tested before implementation
 ```
 
 ### Required Tests
@@ -583,17 +580,17 @@ Contracts -> templates/idempotency -> mock service -> provider adapters -> HTTP 
 |--------|---------|-----|------|--------|----------|
 | CEO Review | `/plan-ceo-review` | Scope & strategy | 0 | - | - |
 | Codex Review | `/codex review` | Independent 2nd opinion | 0 | - | - |
-| Eng Review | `/plan-eng-review` | Architecture & tests (required) | 1 | DONE_WITH_CONCERNS | 25 planned test gaps before implementation, duplicate-send idempotency is the critical gap |
+| Eng Review | `/plan-eng-review` | Architecture & tests (required) | 1 | DONE_WITH_CONCERNS | 24 planned test gaps before implementation, duplicate-send idempotency is the critical gap |
 | Design Review | `/plan-design-review` | UI/UX gaps | 0 | - | Backend/service plan only |
 
 **VERDICT:** Ready to implement if contracts and idempotency are built first.
 
 ## Completion Summary
 
-- Step 0: Scope Challenge: scope accepted, Stripe deferred.
+- Step 0: Scope Challenge: scope reduced to schedule confirmation only, Stripe deferred.
 - Architecture Review: 1 critical design requirement, idempotency.
 - Code Quality Review: provider adapter boundary required.
-- Test Review: diagram produced, 25 gaps identified before implementation.
+- Test Review: diagram produced, 24 gaps identified before implementation.
 - Performance Review: low throughput risk, provider timeout risk.
 - NOT in scope: written.
 - What already exists: written.

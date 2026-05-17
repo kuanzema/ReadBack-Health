@@ -1,0 +1,15 @@
+{
+  "result_id": "fur_001",
+  "call_id": "call_2026_05_17_001",
+  "patient_id": "pat_emily_carter",
+  "appointment_id": "appt_123",
+  "requested_channel": "sms",
+  "resolved_channel": "sms",
+  "followup_reason": "appointment_confirmed",
+  "status": "sent",
+  "provider": "agentphone",
+  "idempotency_key": "call_2026_05_17_001:sms:appt_123:appointment_confirmed",
+  "provider_message_id": "msg_987",
+  "created_at": "2026-05-17T16:04:10Z",
+  "sent_at": "2026-05-17T16:04:10Z"
+}

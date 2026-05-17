@@ -1,0 +1,27 @@
+{
+  "call_id": "call_2026_05_17_001",
+  "patient_id": "pat_emily_carter",
+  "patient_display_name": "Emily Carter",
+  "requested_channel": "sms",
+  "preferred_contact_method": "sms",
+  "language": "zh-CN",
+  "followup_reason": "appointment_confirmed",
+  "recipient": {
+    "phone_e164": "+13127098123",
+    "email": "makuanze@gmail.com"
+  },
+  "clinic": {
+    "name": "Redwood Family Health",
+    "arrival_minutes_early": 10
+  },
+  "appointment": {
+    "appointment_id": "appt_123",
+    "provider_name": "Dr. Lisa Chen",
+    "location_name": "Downtown Clinic",
+    "start_at": "2026-05-17T16:20:00Z",
+    "start_display": "5月17日上午9:20",
+    "copay_cents": 2500,
+    "currency": "USD"
+  },
+  "summary": "Appointment confirmed. Patient requested SMS confirmation in Chinese."
+}
