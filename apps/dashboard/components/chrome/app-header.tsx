@@ -4,19 +4,11 @@ import Link from "next/link";
 import { RidgelineLogo } from "@/components/brand/ridgeline-logo";
 import { OrganizationSwitcher } from "@/components/chrome/organization-switcher";
 import { PatientSearch, type PatientSearchEntry } from "@/components/chrome/patient-search";
+import { PrimaryNav } from "@/components/chrome/primary-nav";
 import { UserButton } from "@/components/chrome/user-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { getAllPatients, deriveTask } from "@/lib/patients";
-
-type NavItem = { label: string; href: string; active?: boolean };
-
-const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Workbench", href: "/", active: true },
-  { label: "Patients", href: "#" },
-  { label: "Inbox", href: "#" },
-  { label: "Reports", href: "#" },
-];
 
 export function AppHeader() {
   return (
@@ -34,30 +26,7 @@ export function AppHeader() {
         <OrganizationSwitcher className="hidden lg:inline-flex" />
       </div>
 
-      {/* Primary nav */}
-      <nav className="hidden items-center gap-0.5 lg:flex">
-        {NAV_ITEMS.map((item) => (
-          <a
-            key={item.label}
-            href={item.href}
-            aria-current={item.active ? "page" : undefined}
-            className={
-              "relative rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors " +
-              (item.active
-                ? "bg-muted/70 text-foreground"
-                : "text-muted-foreground hover:bg-muted/40 hover:text-foreground")
-            }
-          >
-            {item.active && (
-              <span
-                aria-hidden
-                className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[var(--brand)] align-middle"
-              />
-            )}
-            {item.label}
-          </a>
-        ))}
-      </nav>
+      <PrimaryNav />
 
       {/* Search */}
       <div className="ml-auto flex max-w-md flex-1 items-center md:ml-6">
