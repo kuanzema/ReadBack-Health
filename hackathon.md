@@ -51,6 +51,15 @@ This is a one-day hackathon stack. Use the minimum tools needed to make the live
 - If Python is used, keep it in `scripts/python/`, create a local `.venv`, and add a small `requirements.txt` beside the script.
 - Do not make Python part of the critical demo path unless TypeScript blocks the team.
 
+#### Hackathon deviation: `api/` is Python (FastAPI)
+
+The repo currently ships a working FastAPI backend at `api/`. This was built in the `call-my-agent` predecessor project and migrated wholesale to preserve verified-live integrations (Supermemory v3, AgentPhone hosted-agent mode, the call-state machine, semantic search during calls). It serves the dashboard via `NEXT_PUBLIC_API_URL=http://localhost:8000`.
+
+- Treat `api/` as the **single demo backend** for the hackathon.
+- The TS apps under `apps/call-agent`, `apps/management-api`, and `apps/followup-service` remain as ownership placeholders for a post-hackathon split.
+- Do not add new Python services. Do not let `api/` grow past the demo surface.
+- Env vars: the Python service reads names like `SUPABASE_SERVICE_ROLE_KEY`, `AGENTPHONE_FROM_NUMBER_ID`, `AGENTMAIL_FROM_ADDRESS`. The TS-monorepo `.env.example` carries both Python and TS naming styles in parallel; see comments in `.env.example`.
+
 ### Optional, Not Core
 - **Moss:** only if there is a real retrieval use case.
 - **Browser Use or Playwright:** only if the demo truly needs scheduler automation.
