@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { InboxShell } from "@/components/inbox/inbox-shell";
 import { LabelRail } from "@/components/inbox/label-rail";
@@ -15,12 +15,24 @@ export default function InboxLayout({ children }: InboxLayoutProps) {
   return (
     <main className="h-full overflow-hidden bg-background">
       <InboxShell
-        labels={<LabelRail inboxAddress={inboxAddress} />}
-        list={<ThreadList inboxAddress={inboxAddress} />}
+        labels={
+          <Suspense fallback={<InboxPanelFallback />}>
+            <LabelRail inboxAddress={inboxAddress} />
+          </Suspense>
+        }
+        list={
+          <Suspense fallback={<InboxPanelFallback />}>
+            <ThreadList inboxAddress={inboxAddress} />
+          </Suspense>
+        }
         view={children}
       />
     </main>
   );
+}
+
+function InboxPanelFallback() {
+  return <div className="h-full w-full bg-sidebar" />;
 }
 
 function safeGetInboxAddress(): string {

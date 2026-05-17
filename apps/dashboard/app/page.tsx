@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { CalendarPanel } from "@/components/workbench/calendar-panel";
 import { CallControls } from "@/components/workbench/call-controls";
+import { CopayStatusCard } from "@/components/workbench/copay-status-card";
 import { LiveContext } from "@/components/workbench/live-context";
 import { MemoryCard } from "@/components/workbench/memory-card";
 import { MemoryCardSkeleton } from "@/components/workbench/memory-card-skeleton";
@@ -35,6 +36,7 @@ export default async function Workbench({ searchParams }: PageProps) {
               {patient ? (
                 <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
                   <PatientProfile patient={patient} />
+                  <CopayStatusCard patientId={patient.id} />
                   <CallControls patient={patient} taskId={task?.id} />
                   {/* key by patient.id so LiveContext fully remounts on switch —
                       avoids stale search hits leaking across patients */}

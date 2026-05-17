@@ -12,7 +12,7 @@ describe("AgentMailProvider", () => {
     const fetchCalls: Array<[string, RequestInit]> = [];
     const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       fetchCalls.push([String(url), init ?? {}]);
-      return new Response(JSON.stringify({ id: "msg_agentmail_123" }), {
+      return new Response(JSON.stringify({ message_id: "msg_agentmail_123" }), {
         status: 200,
       });
     });

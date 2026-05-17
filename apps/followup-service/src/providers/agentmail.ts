@@ -9,6 +9,7 @@ export type AgentMailProviderConfig = {
   apiKey: string;
   inboxId: string;
   apiBaseUrl?: string;
+  requestTimeoutMs?: number;
   fetch?: typeof fetch;
 };
 
@@ -27,24 +28,38 @@ export class AgentMailProvider implements DeliveryProvider {
   }
 
   async sendEmail(input: EmailDeliveryInput): Promise<DeliveryProviderResult> {
-    const response = await this.fetchImpl(
-      `${this.apiBaseUrl}/inboxes/${encodeURIComponent(
-        this.config.inboxId,
-      )}/messages/send`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.config.apiKey}`,
-          "Content-Type": "application/json",
+    const timeoutMs = this.config.requestTimeoutMs ?? 10_000;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    let response: Response;
+    try {
+      response = await this.fetchImpl(
+        `${this.apiBaseUrl}/inboxes/${encodeURIComponent(
+          this.config.inboxId,
+        )}/messages/send`,
+        {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            Authorization: `Bearer ${this.config.apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            to: input.to_email,
+            subject: input.message.subject,
+            text: input.message.text,
+            ...(input.message.html ? { html: input.message.html } : {}),
+          }),
         },
-        body: JSON.stringify({
-          to: input.to_email,
-          subject: input.message.subject,
-          text: input.message.text,
-          ...(input.message.html ? { html: input.message.html } : {}),
-        }),
-      },
-    );
+      );
+    } catch (error) {
+      if (isAbortError(error)) {
+        throw new Error(`AgentMail request timed out after ${timeoutMs}ms`);
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
 
     const body = await parseJson(response);
     if (!response.ok) {
@@ -60,7 +75,15 @@ export class AgentMailProvider implements DeliveryProvider {
 
 async function parseJson(response: Response): Promise<unknown> {
   const text = await response.text();
-  return text ? JSON.parse(text) : {};
+  if (!text) {
+    return {};
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { message: text };
+  }
 }
 
 function extractMessageId(body: unknown): string | undefined {
@@ -72,6 +95,9 @@ function extractMessageId(body: unknown): string | undefined {
   const data = record.data;
   if (typeof record.id === "string") {
     return record.id;
+  }
+  if (typeof record.message_id === "string") {
+    return record.message_id;
   }
   if (typeof data === "object" && data !== null && typeof (data as Record<string, unknown>).id === "string") {
     return (data as Record<string, string>).id;
@@ -93,4 +119,8 @@ function providerErrorMessage(
   }
 
   return `${provider} request failed with status ${status}`;
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === "AbortError";
 }

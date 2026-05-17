@@ -60,3 +60,4 @@ venv/
 coverage/
 .coverage
 htmlcov/
+.projects/
