@@ -1,33 +1,51 @@
-import { getAllPatients } from "@/lib/patients";
-import { MemoryDebugger } from "./memory-debugger";
+import Link from "next/link";
+
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export const metadata = {
-  title: "Supermemory Debug · CareOps",
+  title: "Debug · CareOps",
 };
 
-export default function DebugPage() {
-  const patients = getAllPatients().map((p) => ({
-    id: p.id,
-    name: `${p.demographics.firstName} ${p.demographics.lastName}`,
-  }));
+const tools: { title: string; description: string; href: string }[] = [
+  {
+    title: "Supermemory",
+    description:
+      "Health, fetch, search, and save probes against the Supermemory-backed API.",
+    href: "/debug/supermemory",
+  },
+];
 
-  const serverApiUrl =
-    process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-  const publicApiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-
+export default function DebugIndexPage() {
   return (
     <main className="mx-auto max-w-5xl px-6 py-8">
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold">Supermemory Debug</h1>
+        <h1 className="text-2xl font-semibold">Debug</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          End-to-end probe for the Supermemory integration: list, semantic search, and save.
+          Internal probes and inspectors for verifying integrations end-to-end.
         </p>
       </header>
-      <MemoryDebugger
-        patients={patients}
-        serverApiUrl={serverApiUrl}
-        publicApiUrl={publicApiUrl}
-      />
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {tools.map((tool) => (
+          <li key={tool.href}>
+            <Link
+              href={tool.href}
+              className="block transition hover:ring-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 rounded-xl"
+            >
+              <Card className="h-full hover:bg-muted/30">
+                <CardHeader>
+                  <CardTitle>{tool.title}</CardTitle>
+                  <CardDescription>{tool.description}</CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }
