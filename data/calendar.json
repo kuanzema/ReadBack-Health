@@ -1,0 +1,2041 @@
+{
+  "_meta": {
+    "description": "Synthetic appointment slot availability for the demo workbench. Weekdays only, May-June 2026.",
+    "timezone": "America/Los_Angeles",
+    "asOfDate": "2026-05-17",
+    "slotDurationMinutes": 20
+  },
+  "slots": {
+    "2026-05-01": [
+      {
+        "id": "2026-05-01-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-01-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-01-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-01-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-01-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-01-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-01-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-01-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-04": [
+      {
+        "id": "2026-05-04-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-04-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-04-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-04-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-04-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-04-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-04-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-05": [
+      {
+        "id": "2026-05-05-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-05-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-05-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-05-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-05-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-05-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-05-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-05-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-05-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-06": [
+      {
+        "id": "2026-05-06-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-06-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-06-m2",
+        "time": "10:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-06-m3",
+        "time": "10:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-06-m4",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-06-m5",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-06-m6",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-06-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-06-a1",
+        "time": "3:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-06-a2",
+        "time": "4:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-06-a3",
+        "time": "4:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-06-a4",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-07": [
+      {
+        "id": "2026-05-07-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-07-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-07-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-07-a0",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-07-a1",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-08": [
+      {
+        "id": "2026-05-08-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-08-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-08-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-08-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-08-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-08-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-08-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-11": [
+      {
+        "id": "2026-05-11-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-11-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-11-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-11-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-11-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-12": [
+      {
+        "id": "2026-05-12-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-12-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-12-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-12-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-12-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-12-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-12-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-12-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-12-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-13": [
+      {
+        "id": "2026-05-13-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-13-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-13-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-13-m3",
+        "time": "10:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-13-m4",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-13-m5",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-13-m6",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-13-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-13-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-13-a2",
+        "time": "4:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-13-a3",
+        "time": "4:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-13-a4",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-14": [
+      {
+        "id": "2026-05-14-m0",
+        "time": "8:20 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-14-m1",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-14-m2",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-14-m3",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-14-m4",
+        "time": "9:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-14-m5",
+        "time": "10:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-14-m6",
+        "time": "10:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-14-m7",
+        "time": "10:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-14-a0",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-14-a1",
+        "time": "2:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-15": [
+      {
+        "id": "2026-05-15-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-15-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-15-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-15-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-15-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-15-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-15-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-18": [
+      {
+        "id": "2026-05-18-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-18-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-18-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-18-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-18-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-19": [
+      {
+        "id": "2026-05-19-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-19-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-19-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-19-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-19-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-19-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-19-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-19-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-19-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-20": [
+      {
+        "id": "2026-05-20-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-20-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-20-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-20-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-20-m4",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-20-m5",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-20-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-20-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-20-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-20-a3",
+        "time": "4:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-20-a4",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-21": [
+      {
+        "id": "2026-05-21-m0",
+        "time": "9:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-21-m1",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-m2",
+        "time": "9:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-m3",
+        "time": "10:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-m4",
+        "time": "10:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-m5",
+        "time": "10:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-m6",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-m7",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-a0",
+        "time": "2:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-a1",
+        "time": "2:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-a2",
+        "time": "2:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-a3",
+        "time": "3:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-a4",
+        "time": "3:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-21-a5",
+        "time": "3:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-22": [
+      {
+        "id": "2026-05-22-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-22-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-22-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-22-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-22-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-22-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-22-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-25": [
+      {
+        "id": "2026-05-25-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-25-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-25-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-25-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-25-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-26": [
+      {
+        "id": "2026-05-26-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-26-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-26-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-26-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-26-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-26-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-26-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-27": [
+      {
+        "id": "2026-05-27-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-27-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-27-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-27-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-27-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-27-m5",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-27-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-27-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-27-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-27-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-27-a4",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-28": [
+      {
+        "id": "2026-05-28-m0",
+        "time": "9:20 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-28-m1",
+        "time": "9:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-m2",
+        "time": "10:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-m3",
+        "time": "10:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-m4",
+        "time": "10:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-m5",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-m6",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-m7",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-a0",
+        "time": "2:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-a1",
+        "time": "2:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-a2",
+        "time": "3:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-a3",
+        "time": "3:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-a4",
+        "time": "3:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-28-a5",
+        "time": "4:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-05-29": [
+      {
+        "id": "2026-05-29-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-05-29-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-29-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-29-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-29-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-05-29-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-01": [
+      {
+        "id": "2026-06-01-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-01-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-01-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-01-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-01-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-01-m5",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-01-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-01-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-01-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-01-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-01-a4",
+        "time": "2:20 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-02": [
+      {
+        "id": "2026-06-02-m0",
+        "time": "9:20 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-02-m1",
+        "time": "9:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-m2",
+        "time": "10:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-m3",
+        "time": "10:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-m4",
+        "time": "10:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-m5",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-m6",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-m7",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-a0",
+        "time": "2:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-a1",
+        "time": "3:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-a2",
+        "time": "3:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-a3",
+        "time": "3:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-a4",
+        "time": "4:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-02-a5",
+        "time": "4:20 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-03": [
+      {
+        "id": "2026-06-03-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-03-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-03-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-03-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-03-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-04": [
+      {
+        "id": "2026-06-04-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-04-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-04-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-04-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-04-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-04-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-04-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-04-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-04-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-05": [
+      {
+        "id": "2026-06-05-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-05-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-05-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-05-m3",
+        "time": "10:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-05-m4",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-05-m5",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-05-m6",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-05-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-05-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-05-a2",
+        "time": "4:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-05-a3",
+        "time": "4:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-05-a4",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-08": [
+      {
+        "id": "2026-06-08-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-08-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-08-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-08-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-08-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-08-m5",
+        "time": "9:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-08-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-08-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-08-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-08-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-09": [
+      {
+        "id": "2026-06-09-m0",
+        "time": "9:40 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-09-m1",
+        "time": "10:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-m2",
+        "time": "10:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-m3",
+        "time": "10:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-m4",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-m5",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-m6",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-a0",
+        "time": "3:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-a1",
+        "time": "3:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-a2",
+        "time": "3:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-a3",
+        "time": "4:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-a4",
+        "time": "4:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-09-a5",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-10": [
+      {
+        "id": "2026-06-10-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-10-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-10-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-10-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-10-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-11": [
+      {
+        "id": "2026-06-11-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-11-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-11-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-11-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-11-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-11-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-11-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-11-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-11-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-12": [
+      {
+        "id": "2026-06-12-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-12-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-12-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-12-m3",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-12-m4",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-12-m5",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-12-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-12-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-12-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-12-a3",
+        "time": "4:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-12-a4",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-15": [
+      {
+        "id": "2026-06-15-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-15-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-15-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-15-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-15-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-15-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-15-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-15-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-15-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-16": [
+      {
+        "id": "2026-06-16-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-16-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-m2",
+        "time": "10:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-m3",
+        "time": "10:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-m4",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-m5",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-m6",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-a1",
+        "time": "3:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-a2",
+        "time": "3:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-a3",
+        "time": "4:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-a4",
+        "time": "4:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-16-a5",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-17": [
+      {
+        "id": "2026-06-17-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-17-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-17-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-17-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-17-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-18": [
+      {
+        "id": "2026-06-18-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-18-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-18-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-18-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-18-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-18-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-18-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-19": [
+      {
+        "id": "2026-06-19-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-19-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-19-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-19-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-19-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-19-m5",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-19-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-19-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-19-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-19-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-19-a4",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-22": [
+      {
+        "id": "2026-06-22-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-22-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-22-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-22-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-22-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-22-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-22-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-22-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-22-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-23": [
+      {
+        "id": "2026-06-23-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-23-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-23-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-23-m3",
+        "time": "10:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-23-m4",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-23-m5",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-23-m6",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-23-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-23-a1",
+        "time": "3:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-23-a2",
+        "time": "4:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-23-a3",
+        "time": "4:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-23-a4",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-24": [
+      {
+        "id": "2026-06-24-m0",
+        "time": "8:20 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-24-m1",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-24-m2",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-24-a0",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-24-a1",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-25": [
+      {
+        "id": "2026-06-25-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-25-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-25-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-25-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-25-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-25-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-25-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-26": [
+      {
+        "id": "2026-06-26-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-26-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-26-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-26-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-26-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-26-m5",
+        "time": "9:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-26-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-26-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-26-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-26-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-26-a4",
+        "time": "2:20 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-29": [
+      {
+        "id": "2026-06-29-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-29-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-29-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-29-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-29-m4",
+        "time": "9:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-29-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-29-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-29-a2",
+        "time": "1:40 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-29-a3",
+        "time": "2:00 PM",
+        "recommended": false
+      }
+    ],
+    "2026-06-30": [
+      {
+        "id": "2026-06-30-m0",
+        "time": "8:00 AM",
+        "recommended": true
+      },
+      {
+        "id": "2026-06-30-m1",
+        "time": "8:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-30-m2",
+        "time": "8:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-30-m3",
+        "time": "9:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-30-m4",
+        "time": "11:00 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-30-m5",
+        "time": "11:20 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-30-m6",
+        "time": "11:40 AM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-30-a0",
+        "time": "1:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-30-a1",
+        "time": "1:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-30-a2",
+        "time": "4:00 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-30-a3",
+        "time": "4:20 PM",
+        "recommended": false
+      },
+      {
+        "id": "2026-06-30-a4",
+        "time": "4:40 PM",
+        "recommended": false
+      }
+    ]
+  }
+}
