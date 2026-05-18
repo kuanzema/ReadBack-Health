@@ -1,0 +1,8 @@
+--swiftversion 5.9
+--indent 4
+--maxwidth 110
+--allman false
+--header strip
+--ranges no-space
+--commas inline
+--trimwhitespace always

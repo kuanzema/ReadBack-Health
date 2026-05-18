@@ -10,7 +10,11 @@ export const FollowUpStatusSchema = z.enum([
   "skipped_duplicate",
 ]);
 export const FollowUpProviderSchema = z.enum(["mock", "agentphone", "agentmail"]);
-export const PaymentProviderSchema = z.enum(["mock", "stripe"]);
+
+// Unified payment provider enum: legacy "mock", "stripe" (invoice-based copay),
+// and "paysponge" (wallet-to-wallet on-chain copay).
+export const PaymentProviderSchema = z.enum(["mock", "stripe", "paysponge"]);
+
 export const BillingInvoiceStatusSchema = z.enum([
   "open",
   "paid",
@@ -23,6 +27,10 @@ export const CopayDashboardEventTypeSchema = z.enum([
   "copay_invoice_paid",
   "copay_invoice_updated",
 ]);
+
+// Union of statuses produced by both Stripe (void/uncollectible) and PaySponge
+// (refunded/expired/failed). Consumers should treat unknown values as
+// terminal-but-undefined and never enumerate beyond what they understand.
 export const PaymentQuoteStatusSchema = z.enum([
   "estimated",
   "unavailable",
@@ -30,7 +38,30 @@ export const PaymentQuoteStatusSchema = z.enum([
   "paid",
   "void",
   "uncollectible",
+  "refunded",
+  "expired",
+  "failed",
 ]);
+
+// PaySponge-specific: the chains the patient wallet can transfer USDC on.
+export const PaymentChainSchema = z.enum([
+  "solana",
+  "base",
+  "ethereum",
+  "polygon",
+  "tempo",
+]);
+
+// PaySponge-specific: a per-chain deposit address attached to a payment quote
+// so the dashboard knows which on-chain address to send USDC to when the iOS
+// "Pay copay" button triggers a real wallet-to-wallet transfer.
+export const PaymentDepositAddressSchema = z.object({
+  chain: PaymentChainSchema,
+  address: z.string().min(1),
+  token_mint: z.string().min(1).optional(),
+  token_decimals: z.number().int().nonnegative().optional(),
+  label: z.string().min(1).optional(),
+});
 
 export const FollowUpRecipientSchema = z.object({
   phone_e164: z.string().regex(/^\+[1-9]\d{1,14}$/).optional(),
@@ -52,6 +83,9 @@ export const FollowUpAppointmentSchema = z.object({
   currency: z.literal("USD").optional(),
 });
 
+// PaymentQuote carries provider-specific fields from both Stripe (invoice
+// flow) and PaySponge (wallet flow). The provider tag tells you which subset
+// to read; all provider-specific fields are optional.
 export const PaymentQuoteSchema = z
   .object({
     payment_quote_id: z.string().min(1),
@@ -62,14 +96,22 @@ export const PaymentQuoteSchema = z
     status: PaymentQuoteStatusSchema,
     payment_url: z.string().url().optional(),
     provider: PaymentProviderSchema.optional(),
+    // Stripe invoice provider fields
     provider_payment_id: z.string().min(1).optional(),
     provider_customer_id: z.string().min(1).optional(),
     payment_status: BillingInvoiceStatusSchema.optional(),
     amount_paid_cents: z.number().int().nonnegative().optional(),
-    created_at: z.string().datetime({ offset: true }).optional(),
-    paid_at: z.string().datetime({ offset: true }).optional(),
     error_code: z.string().min(1).optional(),
     error_message: z.string().min(1).optional(),
+    // PaySponge wallet provider fields
+    provider_quote_id: z.string().min(1).optional(),
+    provider_x402_url: z.string().url().optional(),
+    provider_mpp_url: z.string().url().optional(),
+    deposit_addresses: z.array(PaymentDepositAddressSchema).optional(),
+    expires_at: z.string().datetime({ offset: true }).optional(),
+    // Shared timestamps
+    created_at: z.string().datetime({ offset: true }).optional(),
+    paid_at: z.string().datetime({ offset: true }).optional(),
   })
   .superRefine((quote, ctx) => {
     if (quote.status === "link_created" && !quote.payment_url) {
@@ -81,6 +123,8 @@ export const PaymentQuoteSchema = z
     }
   });
 
+// Stripe-side: dashboard's request shape for minting a copay invoice from the
+// follow-up flow. Used by the Stripe billing code path.
 export const PaymentQuoteRequestSchema = z
   .object({
     call_id: z.string().min(1).optional(),
@@ -105,6 +149,40 @@ export const PaymentQuoteRequestSchema = z
       });
     }
   });
+
+// PaySponge-side: dashboard's request shape for minting a wallet payment link
+// from the iOS app. Lean — just the appointment + amount; the dashboard
+// derives the rest (callback URL, deposit address, etc.).
+export const PaymentQuoteCreateRequestSchema = z.object({
+  patient_id: z.string().min(1),
+  appointment_id: z.string().min(1),
+  copay_cents: z.number().int().positive(),
+  currency: z.literal("USD").optional(),
+  description: z.string().min(1).optional(),
+  callback_url: z.string().url().optional(),
+  expires_in_minutes: z.number().int().positive().optional(),
+});
+
+// PaySponge webhook event normalized for our store.
+export const PaymentEventTypeSchema = z.enum([
+  "created",
+  "paid",
+  "failed",
+  "expired",
+  "refunded",
+]);
+
+export const PaymentEventSchema = z.object({
+  event_id: z.string().min(1),
+  provider: PaymentProviderSchema,
+  provider_quote_id: z.string().min(1),
+  payment_quote_id: z.string().min(1).optional(),
+  type: PaymentEventTypeSchema,
+  amount_cents: z.number().int().nonnegative().optional(),
+  currency: z.literal("USD").optional(),
+  occurred_at: z.string().datetime({ offset: true }),
+  raw: z.unknown().optional(),
+});
 
 export const FollowUpRequestSchema = z
   .object({
@@ -189,6 +267,8 @@ export const FollowUpResultSchema = z.object({
   error_message: z.string().min(1).optional(),
 });
 
+// Stripe-side: copay-invoice-status events emitted into the dashboard's event
+// stream (e.g. "copay_invoice_sent", "copay_invoice_paid").
 export const CopayDashboardPayloadSchema = z
   .object({
     event_type: CopayDashboardEventTypeSchema,
@@ -250,11 +330,14 @@ export type FollowUpProvider = z.infer<typeof FollowUpProviderSchema>;
 export type FollowUpRequest = z.infer<typeof FollowUpRequestSchema>;
 export type FollowUpResult = z.infer<typeof FollowUpResultSchema>;
 export type CopayDashboardPayload = z.infer<typeof CopayDashboardPayloadSchema>;
+export type CopayDashboardEventType = z.infer<typeof CopayDashboardEventTypeSchema>;
 export type PaymentProvider = z.infer<typeof PaymentProviderSchema>;
 export type BillingInvoiceStatus = z.infer<typeof BillingInvoiceStatusSchema>;
-export type CopayDashboardEventType = z.infer<
-  typeof CopayDashboardEventTypeSchema
->;
+export type PaymentChain = z.infer<typeof PaymentChainSchema>;
+export type PaymentDepositAddress = z.infer<typeof PaymentDepositAddressSchema>;
 export type PaymentQuoteStatus = z.infer<typeof PaymentQuoteStatusSchema>;
-export type PaymentQuoteRequest = z.infer<typeof PaymentQuoteRequestSchema>;
 export type PaymentQuote = z.infer<typeof PaymentQuoteSchema>;
+export type PaymentQuoteRequest = z.infer<typeof PaymentQuoteRequestSchema>;
+export type PaymentQuoteCreateRequest = z.infer<typeof PaymentQuoteCreateRequestSchema>;
+export type PaymentEventType = z.infer<typeof PaymentEventTypeSchema>;
+export type PaymentEvent = z.infer<typeof PaymentEventSchema>;

@@ -22,7 +22,25 @@ Use `CORS_ALLOWED_ORIGINS` as a comma-separated list of dashboard origins that m
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are the browser-safe Supabase values for the dashboard.
 - `SUPERMEMORY_API_KEY` and `SUPERMEMORY_CONTAINER_TAG` store lightweight context such as summaries, preferences, language history, and frustration notes.
 
-## Optional sponsor coverage
+## Payments — PaySponge
+
+The hospital copay flow uses PaySponge. The same `sponge_live_…` key authenticates
+the dashboard's server-side SDK and the Sponge MCP dev tools.
+
+- `PAYSPONGE_API_KEY` — `sponge_live_…` from the merchant dashboard. **Lives in `.env.local` only.**
+- `PAYSPONGE_API_BASE_URL` — default `https://gateway.paysponge.com`.
+- `PAYSPONGE_WEBHOOK_URL` — HTTPS URL the dashboard exposes as `POST /api/paysponge/webhook`. Typically a tunnel (ngrok/cloudflared) in dev. When unset, the dashboard derives it from `APP_BASE_URL`.
+- `PAYSPONGE_WEBHOOK_SECRET` — HMAC-SHA256 secret from the PaySponge dashboard's webhook settings.
+- `PAYSPONGE_DEFAULT_NETWORK` — default `base`; one of `base`, `solana`, `tempo`, `ethereum`, `polygon`.
+- `DASHBOARD_API_BASE_URL` — the URL the follow-up service hits to mint payment links. Defaults to `APP_BASE_URL`.
+
+KYC / USD bank rails (PaySponge `bank_onboard`) are **not** wired in v1 — payments
+ride crypto rails only (USDC on the chains above).
+
+## Payments — Stripe (alternate copay rail)
+
+Stripe is the invoice-based alternate to PaySponge above. Both can coexist; the
+dashboard's `PaymentProvider` field tags each quote with the rail in use.
 
 - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` is the browser-safe Stripe key for dashboard checkout or payment-link UI.
 - `FOLLOWUP_PAYMENT_PROVIDER` defaults to `mock`. Set it to `stripe` to create test-mode copay invoices through Stripe before sending the follow-up SMS/email.
@@ -32,6 +50,9 @@ Use `CORS_ALLOWED_ORIGINS` as a comma-separated list of dashboard origins that m
 - `STRIPE_INVOICE_DAYS_UNTIL_DUE` defaults to `30` for hosted copay invoices.
 - `STRIPE_WEBHOOK_SECRET` verifies `POST /webhooks/stripe` so paid invoices can return dashboard-ready JSON.
 - `STRIPE_PRICE_ID_COPAY` is reserved for a later fixed-price payment-link UI.
+
+## Optional sponsor coverage
+
 - `MOSS_PROJECT_ID`, `MOSS_PROJECT_KEY`, and `MOSS_INDEX_NAME` are only for retrieval over docs or clinic policy.
 - `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, and `LIVEKIT_URL` are only for audio routing if AgentPhone/OpenAI requires a media room.
 - `BROWSER_USE_API_KEY` and `PLAYWRIGHT_BASE_URL` are only for scheduler automation or E2E verification.

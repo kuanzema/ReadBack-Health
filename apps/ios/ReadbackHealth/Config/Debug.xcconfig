@@ -1,0 +1,11 @@
+#include "Shared.xcconfig"
+
+// Local dev URL for the dashboard.
+//   - On the Simulator, http://localhost:3000 works directly because the
+//     simulator shares the Mac's loopback.
+//   - On a physical device, localhost is the device itself — use the
+//     Tailscale Funnel URL so the device reaches the Mac via the tailnet or
+//     the public Funnel edge. Requires `tailscale funnel 3000` running on
+//     the Mac, and the device signed in to the same tailnet (preferred) or
+//     reachable over any network if Funnel is enabled.
+DASHBOARD_API_BASE_URL = https:/$()/jonathans-macbook-pro-2.macaw-procyon.ts.net

@@ -1,0 +1,15 @@
+{
+  "payment_quote_id": "pq_pl_demo",
+  "patient_id": "pt-0001",
+  "appointment_id": "appt_123",
+  "copay_cents": 2500,
+  "currency": "USD",
+  "status": "link_created",
+  "payment_url": "https://gateway.paysponge.com/p/pl_demo",
+  "provider": "paysponge",
+  "provider_quote_id": "pl_demo",
+  "provider_x402_url": "https://x402.paysponge.com/p/pl_demo",
+  "provider_mpp_url": "https://mpp.paysponge.com/p/pl_demo",
+  "expires_at": "2026-05-17T01:00:00.000Z",
+  "created_at": "2026-05-17T00:00:00.000Z"
+}

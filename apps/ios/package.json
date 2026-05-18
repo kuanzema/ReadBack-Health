@@ -1,0 +1,12 @@
+{
+  "name": "@readback/ios",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Patient-facing iOS app (SwiftUI). Source of truth is Package.swift + Xcode project; this package.json exists only so the pnpm workspace can run uniform build/check/test scripts.",
+  "scripts": {
+    "build": "node -e \"if (process.platform!=='darwin'){console.log('apps/ios: skipped on non-darwin');process.exit(0)} else {require('child_process').execSync('swift build', {stdio:'inherit'})}\"",
+    "check": "node -e \"if (process.platform!=='darwin'){console.log('apps/ios: skipped on non-darwin');process.exit(0)} else {require('child_process').execSync('swift build', {stdio:'inherit'})}\"",
+    "test": "node -e \"if (process.platform!=='darwin'){console.log('apps/ios: skipped on non-darwin');process.exit(0)} else {require('child_process').execSync('swift test', {stdio:'inherit'})}\"",
+    "xcodeproj": "node -e \"if (process.platform!=='darwin'){console.log('apps/ios: skipped on non-darwin');process.exit(0)} else {require('child_process').execSync('xcodegen generate', {stdio:'inherit'})}\""
+  }
+}

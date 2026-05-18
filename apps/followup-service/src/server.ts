@@ -11,6 +11,8 @@ import {
 } from "./config";
 import { handleAgentPhoneWebhookRequest } from "./agentphone-webhook";
 import { handleFollowUpHttpRequest } from "./http-handler";
+import type { PaymentLinkFetcher } from "./followup-service";
+import { createPaymentLinkFetcherFromEnv } from "./payment-link";
 import {
   handleCopayFollowUpHttpRequest,
   handlePaymentQuoteHttpRequest,
@@ -34,6 +36,7 @@ export type FollowUpServerOptions = {
   createPaymentQuoteId?: () => string;
   processedAgentPhoneWebhookIds?: Set<string>;
   processedStripeWebhookIds?: Set<string>;
+  paymentLinkFetcher?: PaymentLinkFetcher;
 };
 
 export type FollowUpServerRequestDependencies = {
@@ -47,6 +50,7 @@ export type FollowUpServerRequestDependencies = {
   createPaymentQuoteId?: () => string;
   processedAgentPhoneWebhookIds?: Set<string>;
   processedStripeWebhookIds?: Set<string>;
+  paymentLinkFetcher?: PaymentLinkFetcher;
 };
 
 export function createFollowUpServer(
@@ -55,6 +59,8 @@ export function createFollowUpServer(
   const env = options.env ?? process.env;
   const store = options.store ?? createStoreFromEnv(env);
   const provider = options.provider ?? createProviderFromEnv(env);
+  const paymentLinkFetcher =
+    options.paymentLinkFetcher ?? createPaymentLinkFetcherFromEnv(env);
   const paymentProvider =
     options.paymentProvider ?? createPaymentProviderFromEnv(env);
   const corsAllowedOrigins = parseCorsAllowedOrigins(
@@ -75,6 +81,7 @@ export function createFollowUpServer(
     createPaymentQuoteId: options.createPaymentQuoteId,
     processedAgentPhoneWebhookIds,
     processedStripeWebhookIds,
+    paymentLinkFetcher,
   };
 
   return createServer(async (nodeRequest, nodeResponse) => {
@@ -121,6 +128,7 @@ export async function handleFollowUpServerRequest(
       store: dependencies.store,
       now: dependencies.now,
       createResultId: dependencies.createResultId,
+      paymentLinkFetcher: dependencies.paymentLinkFetcher,
     });
   } else if (url.pathname === "/payments/copay") {
     response = await handlePaymentQuoteHttpRequest(request, {

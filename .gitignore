@@ -60,4 +60,8 @@ venv/
 coverage/
 .coverage
 htmlcov/
+.data/
 .projects/
+
+# Claude Code local state (worktrees, scheduled tasks, etc.)
+.claude/

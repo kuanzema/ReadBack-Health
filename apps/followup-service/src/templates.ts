@@ -67,7 +67,7 @@ function renderEnglishPaymentConfirmation(
   channel: FollowUpChannel,
 ): FollowUpMessage {
   const amount = formatUsd(input.amount_paid_cents);
-  const clinicName = input.clinic_name ?? "Readback Health";
+  const clinicName = input.clinic_name ?? "Ridgeline Health";
   const receiptLine = input.payment_url
     ? ` Receipt/details: ${input.payment_url}`
     : "";
@@ -101,7 +101,7 @@ function renderChinesePaymentConfirmation(
   channel: FollowUpChannel,
 ): FollowUpMessage {
   const amount = formatUsd(input.amount_paid_cents);
-  const clinicName = input.clinic_name ?? "Readback Health";
+  const clinicName = input.clinic_name ?? "Ridgeline Health";
   const receiptLine = input.payment_url
     ? `收据/详情：${input.payment_url}`
     : "";
