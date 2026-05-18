@@ -66,6 +66,62 @@ uv run uvicorn app.main:app --reload --port 8000
 # → http://localhost:8000/health
 ```
 
+### Public tunnel for AgentPhone webhooks
+
+When a caller dials the demo line, AgentPhone posts `agent.call_ended` events to `/api/voice/agentphone-webhook` on the dashboard. The dashboard runs on localhost, so AgentPhone needs a public HTTPS URL pointing at your machine. We use a [cloudflared quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/).
+
+**1. Install + start the tunnel** (against whichever port your dashboard is on — `65034` in this worktree, `3000` by default):
+
+```bash
+brew install cloudflared                                # one-time
+cloudflared tunnel --url http://localhost:65034         # keep this terminal open
+```
+
+cloudflared prints a `https://<random>.trycloudflare.com` URL once it's live.
+
+**2. Wire the URL into [.env.local](.env.local):**
+
+```env
+AGENTPHONE_TOOL_BASE_URL=https://<your-tunnel>.trycloudflare.com
+AGENTPHONE_WEBHOOK_URL=https://<your-tunnel>.trycloudflare.com/api/voice/agentphone-webhook
+```
+
+Restart the dashboard so it picks up the new env.
+
+**3. Register the webhook with AgentPhone** (gives back the HMAC secret AgentPhone signs each delivery with):
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer $AGENTPHONE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"url\":\"$AGENTPHONE_WEBHOOK_URL\"}" \
+  "https://api.agentphone.ai/v1/agents/$AGENTPHONE_AGENT_ID/webhook"
+# → {"id":"cmp…","url":"…","secret":"whsec_…","status":"active",...}
+```
+
+Copy the `secret` into [.env.local](.env.local) as `AGENTPHONE_WEBHOOK_SECRET=whsec_…` and restart the dashboard once more so signature verification can pass.
+
+**4. Sync the prompt + appointment slots to the live agent** (re-pulls slots from Supabase, substitutes them into the prompt, re-pins `voiceMode: hosted`, and PATCHes the AgentPhone agent):
+
+```bash
+pnpm tsx scripts/sync-agentphone.ts
+```
+
+**5. Verify** end-to-end with AgentPhone's built-in test fire:
+
+```bash
+curl -X POST -H "Authorization: Bearer $AGENTPHONE_API_KEY" \
+  "https://api.agentphone.ai/v1/agents/$AGENTPHONE_AGENT_ID/webhook/test"
+# → {"success":true,"httpStatus":200,"errorMessage":null}
+```
+
+**Gotchas:**
+
+- The `*.trycloudflare.com` URL is **ephemeral** — it dies when cloudflared exits, and you'll get a *different* URL on every restart. After any restart you must `DELETE /v1/agents/{id}/webhook`, re-`POST` it with the new URL, copy the new secret into `.env.local`, restart the dashboard, and resync.
+- If port `443` on your machine is already taken by another tunnel (e.g. Tailscale Funnel), cloudflared still works because it dials *outbound* to Cloudflare's edge — no inbound port needed locally.
+- Registering a webhook silently flips the AgentPhone agent's `voiceMode` from `hosted` → `webhook`, which makes Aria mute mid-call. The sync script (step 4) re-pins `voiceMode: "hosted"` on every run as a guard.
+- For a stable URL across restarts, upgrade to a [named cloudflared tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/named-tunnel/) with a DNS route on a domain you own.
+
 ## Working on this project
 
 We use [`br`](https://github.com/yourorg/beads-rust) for issue tracking. The DB lives in `.beads/`.

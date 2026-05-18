@@ -4,9 +4,8 @@
     {
       "name": "dashboard",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@readback/dashboard", "dev"],
-      "port": 3000,
-      "autoPort": true
+      "runtimeArgs": ["--filter", "@readback/dashboard", "dev", "--port", "65034"],
+      "port": 65034
     },
     {
       "name": "api",

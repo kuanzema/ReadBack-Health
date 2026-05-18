@@ -12,6 +12,7 @@ export interface CrowdPatientRow {
   age: number | null;
   preferred_language: string | null;
   phone: string | null;
+  email: string | null;
   intake_source: "seed" | "crowd";
   intake_reason: string | null;
   intake_at: string | null;
@@ -100,7 +101,7 @@ export async function listCrowdPatients(): Promise<CrowdPatientRow[]> {
   const { data, error } = await sb
     .from("patients")
     .select(
-      "id, mrn, first_name, last_name, date_of_birth, age, preferred_language, phone, intake_source, intake_reason, intake_at, created_at",
+      "id, mrn, first_name, last_name, date_of_birth, age, preferred_language, phone, email, intake_source, intake_reason, intake_at, created_at",
     )
     .eq("intake_source", "crowd")
     .order("intake_at", { ascending: false });
@@ -117,7 +118,7 @@ export async function findPatientByName(
   const { data, error } = await sb
     .from("patients")
     .select(
-      "id, mrn, first_name, last_name, date_of_birth, age, preferred_language, phone, intake_source, intake_reason, intake_at, created_at",
+      "id, mrn, first_name, last_name, date_of_birth, age, preferred_language, phone, email, intake_source, intake_reason, intake_at, created_at",
     )
     .ilike("first_name", firstName.trim())
     .ilike("last_name", lastName.trim())
@@ -131,7 +132,10 @@ export async function findPatientByName(
 export interface CreateCrowdPatientInput {
   first_name: string;
   last_name: string;
-  date_of_birth: string;
+  /** Optional — defaults to "1900-01-01" placeholder since the column is NOT NULL. */
+  date_of_birth?: string | null;
+  /** Optional — caller may have refused or garbled the spelling. */
+  email?: string | null;
   reason: string;
   caller_phone?: string | null;
   language?: string | null;
@@ -163,10 +167,13 @@ export async function createCrowdPatient(
   const mrn = `MRN-${Date.now().toString().slice(-6)}`;
 
   const now = new Date().toISOString();
-  const dob = input.date_of_birth;
-  const age = dob && /^\d{4}-\d{2}-\d{2}$/.test(dob)
+  const dob = input.date_of_birth && /^\d{4}-\d{2}-\d{2}$/.test(input.date_of_birth)
+    ? input.date_of_birth
+    : "1900-01-01";
+  const age = dob !== "1900-01-01"
     ? Math.max(0, new Date().getFullYear() - Number.parseInt(dob.slice(0, 4), 10))
     : null;
+  const email = input.email?.trim().toLowerCase() || null;
 
   const { data, error } = await sb
     .from("patients")
@@ -179,12 +186,13 @@ export async function createCrowdPatient(
       age,
       preferred_language: input.language ?? "English",
       phone: input.caller_phone ?? null,
+      email,
       intake_source: "crowd",
       intake_reason: input.reason,
       intake_at: now,
     })
     .select(
-      "id, mrn, first_name, last_name, date_of_birth, age, preferred_language, phone, intake_source, intake_reason, intake_at, created_at",
+      "id, mrn, first_name, last_name, date_of_birth, age, preferred_language, phone, email, intake_source, intake_reason, intake_at, created_at",
     )
     .single();
 
