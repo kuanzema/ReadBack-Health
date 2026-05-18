@@ -1,67 +1,148 @@
 import "server-only";
 
 import { getServerSupabase } from "@/lib/supabase/server";
-import type { CallTask, Patient } from "@/lib/types";
+import type {
+  Allergy,
+  CallTask,
+  CallTranscript,
+  Condition,
+  Encounter,
+  Immunization,
+  LabResult,
+  Medication,
+  Patient,
+  Vitals,
+} from "@/lib/types";
 
-export interface CrowdPatientRow {
+interface ProviderRef {
+  first_name: string | null;
+  last_name: string | null;
+  title: string | null;
+  specialty: string | null;
+}
+
+interface LocationRef {
+  name: string | null;
+}
+
+/**
+ * Full Supabase `patients` row. Nested jsonb columns are stored in the shape
+ * the Patient type already expects, so we mostly pass them straight through.
+ * The `providers` / `locations` joins are pulled via foreign-table select
+ * (see {@link PATIENT_SELECT}) so the PCP string can be rebuilt.
+ */
+export interface PatientRow {
   id: string;
   mrn: string;
   first_name: string;
   last_name: string;
   date_of_birth: string;
   age: number | null;
+  sex: string | null;
+  gender: string | null;
+  race: string | null;
+  ethnicity: string | null;
   preferred_language: string | null;
+  preferred_contact_method: string | null;
+  marital_status: string | null;
   phone: string | null;
+  email: string | null;
+  address_street: string | null;
+  address_city: string | null;
+  address_state: string | null;
+  address_zip: string | null;
+  insurance_provider: string | null;
+  insurance_plan: string | null;
+  insurance_member_id: string | null;
+  primary_provider_id: string | null;
+  preferred_location_id: string | null;
+  problem_list: Condition[] | null;
+  medications: Medication[] | null;
+  allergies: Allergy[] | null;
+  vitals: Vitals | null;
+  chart_note: string | null;
+  care_plan: string | null;
+  immunizations: Immunization[] | null;
+  lab_results: LabResult[] | null;
+  encounters: Encounter[] | null;
+  call_transcripts: CallTranscript[] | null;
+  created_at: string | null;
+  updated_at: string | null;
   intake_source: "seed" | "crowd";
   intake_reason: string | null;
   intake_at: string | null;
-  created_at: string | null;
+  providers?: ProviderRef | null;
+  locations?: LocationRef | null;
 }
 
 /**
- * Convert a sparse Supabase row (crowd intake) into the rich Patient shape the
- * dashboard expects. We fill empty arrays/strings for fields the intake flow
- * doesn't collect — the UI tolerates them.
+ * Narrow legacy alias. Callers that only care about the sparse intake columns
+ * (lookup-patient route, create-patient route) keep working without churn.
  */
-export function rowToPatient(r: CrowdPatientRow): Patient {
-  return {
-    id: r.id,
-    mrn: r.mrn,
-    demographics: {
-      firstName: r.first_name,
-      lastName: r.last_name,
-      dateOfBirth: r.date_of_birth,
-      age: r.age ?? 0,
-      sex: "",
-      gender: "",
-      race: "",
-      ethnicity: "",
-      preferredLanguage: r.preferred_language ?? "English",
-      maritalStatus: "",
-    },
-    contact: {
-      phone: r.phone ?? "",
-      email: "",
-      address: { street: "", city: "", state: "", zip: "" },
-    },
-    insurance: { provider: "", plan: "", memberId: "" },
-    careTeam: { primaryCareProvider: "", specialists: [] },
-    allergies: [],
-    problemList: [],
-    medications: [],
-    vitals: {
-      recordedDate: "",
-      heightCm: 0,
-      weightKg: 0,
-      bmi: 0,
-      bloodPressure: "",
-      heartRate: 0,
-      respiratoryRate: 0,
-      temperatureC: 0,
-      oxygenSaturation: 0,
-    },
-    labResults: [],
-    encounters: r.intake_reason
+export type CrowdPatientRow = Pick<
+  PatientRow,
+  | "id"
+  | "mrn"
+  | "first_name"
+  | "last_name"
+  | "date_of_birth"
+  | "age"
+  | "preferred_language"
+  | "phone"
+  | "intake_source"
+  | "intake_reason"
+  | "intake_at"
+  | "created_at"
+>;
+
+const PATIENT_SELECT = `
+  id, mrn, first_name, last_name, date_of_birth, age, sex, gender, race, ethnicity,
+  preferred_language, preferred_contact_method, marital_status, phone, email,
+  address_street, address_city, address_state, address_zip,
+  insurance_provider, insurance_plan, insurance_member_id,
+  primary_provider_id, preferred_location_id,
+  problem_list, medications, allergies, vitals, chart_note, care_plan,
+  immunizations, lab_results, encounters, call_transcripts,
+  created_at, updated_at, intake_source, intake_reason, intake_at,
+  providers:primary_provider_id ( first_name, last_name, title, specialty ),
+  locations:preferred_location_id ( name )
+`;
+
+const CROWD_SELECT =
+  "id, mrn, first_name, last_name, date_of_birth, age, preferred_language, phone, intake_source, intake_reason, intake_at, created_at";
+
+const EMPTY_VITALS: Vitals = {
+  recordedDate: "",
+  heightCm: 0,
+  weightKg: 0,
+  bmi: 0,
+  bloodPressure: "",
+  heartRate: 0,
+  respiratoryRate: 0,
+  temperatureC: 0,
+  oxygenSaturation: 0,
+};
+
+function formatProvider(p: ProviderRef | null | undefined): string {
+  if (!p) return "";
+  const name = `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
+  if (!name) return "";
+  const title = p.title ? `, ${p.title}` : "";
+  const specialty = p.specialty ? ` (${p.specialty})` : "";
+  return `Dr. ${name}${title}${specialty}`;
+}
+
+/**
+ * Convert a Supabase patient row into the rich Patient shape the dashboard
+ * expects. Works for both seed rows (full chart) and crowd intakes (sparse,
+ * jsonb columns null) — nulls fall back to empty arrays/strings so the UI
+ * renders cleanly either way.
+ */
+export function rowToPatient(r: PatientRow): Patient {
+  const isCrowd = r.intake_source === "crowd";
+
+  const fallbackCrowdEncounter: Encounter[] =
+    isCrowd && r.intake_reason
       ? [
           {
             date: r.intake_at ?? new Date().toISOString(),
@@ -71,18 +152,61 @@ export function rowToPatient(r: CrowdPatientRow): Patient {
             summary: `New patient registered via inbound call. Reason: ${r.intake_reason}`,
           },
         ]
-      : [],
-    immunizations: [],
-    carePlan: "",
-    chartNote: r.intake_reason
-      ? `New patient intake via phone. Stated reason: ${r.intake_reason}.`
-      : "New patient — no chart yet.",
-    callTranscripts: [],
+      : [];
+
+  const fallbackCrowdNote = r.intake_reason
+    ? `New patient intake via phone. Stated reason: ${r.intake_reason}.`
+    : "New patient — no chart yet.";
+
+  return {
+    id: r.id,
+    mrn: r.mrn,
+    demographics: {
+      firstName: r.first_name,
+      lastName: r.last_name,
+      dateOfBirth: r.date_of_birth,
+      age: r.age ?? 0,
+      sex: r.sex ?? "",
+      gender: r.gender ?? "",
+      race: r.race ?? "",
+      ethnicity: r.ethnicity ?? "",
+      preferredLanguage: r.preferred_language ?? "English",
+      maritalStatus: r.marital_status ?? "",
+    },
+    contact: {
+      phone: r.phone ?? "",
+      email: r.email ?? "",
+      address: {
+        street: r.address_street ?? "",
+        city: r.address_city ?? "",
+        state: r.address_state ?? "",
+        zip: r.address_zip ?? "",
+      },
+    },
+    insurance: {
+      provider: r.insurance_provider ?? "",
+      plan: r.insurance_plan ?? "",
+      memberId: r.insurance_member_id ?? "",
+    },
+    careTeam: {
+      primaryCareProvider: formatProvider(r.providers),
+      specialists: [],
+    },
+    allergies: r.allergies ?? [],
+    problemList: r.problem_list ?? [],
+    medications: r.medications ?? [],
+    vitals: r.vitals ?? EMPTY_VITALS,
+    labResults: r.lab_results ?? [],
+    encounters: r.encounters ?? fallbackCrowdEncounter,
+    immunizations: r.immunizations ?? [],
+    carePlan: r.care_plan ?? "",
+    chartNote: r.chart_note ?? (isCrowd ? fallbackCrowdNote : ""),
+    callTranscripts: r.call_transcripts ?? [],
     intakeSource: r.intake_source,
   };
 }
 
-export function rowToCallTask(r: CrowdPatientRow): CallTask {
+export function rowToCallTask(r: PatientRow | CrowdPatientRow): CallTask {
   return {
     id: `task-${r.id}`,
     patientId: r.id,
@@ -95,18 +219,34 @@ export function rowToCallTask(r: CrowdPatientRow): CallTask {
   };
 }
 
-export async function listCrowdPatients(): Promise<CrowdPatientRow[]> {
+/**
+ * Pull every patient — seed and crowd — from Supabase. Crowd intakes are
+ * sorted to the top (most-recent intake first); seeds follow by id. The
+ * dashboard merges them into one list, so order here drives queue order.
+ */
+export async function listAllPatients(): Promise<PatientRow[]> {
   const sb = getServerSupabase();
   const { data, error } = await sb
     .from("patients")
-    .select(
-      "id, mrn, first_name, last_name, date_of_birth, age, preferred_language, phone, intake_source, intake_reason, intake_at, created_at",
-    )
-    .eq("intake_source", "crowd")
-    .order("intake_at", { ascending: false });
+    .select(PATIENT_SELECT)
+    .order("intake_source", { ascending: true }) // 'crowd' < 'seed' alphabetically
+    .order("intake_at", { ascending: false, nullsFirst: false })
+    .order("id", { ascending: true });
 
-  if (error) throw new Error(`Supabase listCrowdPatients failed: ${error.message}`);
-  return (data ?? []) as CrowdPatientRow[];
+  if (error) throw new Error(`Supabase listAllPatients failed: ${error.message}`);
+  return (data ?? []) as unknown as PatientRow[];
+}
+
+export async function getPatientById(id: string): Promise<PatientRow | null> {
+  const sb = getServerSupabase();
+  const { data, error } = await sb
+    .from("patients")
+    .select(PATIENT_SELECT)
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new Error(`Supabase getPatientById failed: ${error.message}`);
+  return (data as unknown as PatientRow | null) ?? null;
 }
 
 export async function findPatientByName(
@@ -116,9 +256,7 @@ export async function findPatientByName(
   const sb = getServerSupabase();
   const { data, error } = await sb
     .from("patients")
-    .select(
-      "id, mrn, first_name, last_name, date_of_birth, age, preferred_language, phone, intake_source, intake_reason, intake_at, created_at",
-    )
+    .select(CROWD_SELECT)
     .ilike("first_name", firstName.trim())
     .ilike("last_name", lastName.trim())
     .limit(1)
@@ -183,9 +321,7 @@ export async function createCrowdPatient(
       intake_reason: input.reason,
       intake_at: now,
     })
-    .select(
-      "id, mrn, first_name, last_name, date_of_birth, age, preferred_language, phone, intake_source, intake_reason, intake_at, created_at",
-    )
+    .select(CROWD_SELECT)
     .single();
 
   if (error) throw new Error(`Supabase createCrowdPatient failed: ${error.message}`);
