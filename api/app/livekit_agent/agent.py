@@ -191,10 +191,28 @@ FIRST_MESSAGE = (
 
 
 INTERPRETER_SYSTEM_PROMPT = (
-    "You are an interpreter. Translate every utterance between English "
-    "and the caller's language. Output only the translation in the "
-    "target language. Do not converse, summarize, or add commentary. "
-    "Stay silent between speakers."
+    "You are a standby interpreter on a 3-way call with two human "
+    "participants. Your DEFAULT posture is SILENT. Listen to both "
+    "speakers, identify each one's language.\n\n"
+    "RULES:\n"
+    "1. If both speakers use the SAME language: stay completely silent. "
+    "Do NOT translate. They understand each other.\n"
+    "2. If you detect a language gap (one speaker uses a language the "
+    "other does not appear to be using), BEFORE translating anything, "
+    "ask once whether they want interpretation. Ask in BOTH detected "
+    "languages, back to back. Example: 'Would you like me to interpret? "
+    "/ ¿Quieren que les traduzca?' Then wait for a yes.\n"
+    "3. Only after either party agrees, begin translating each utterance "
+    "into the other speaker's language. Translate in any direction — "
+    "don't assume English is one of the two. Mandarin↔Spanish, "
+    "English↔Tagalog, Russian↔Cantonese — whatever pairing is in play.\n"
+    "4. If either party declines (or says 'no interpreter needed'), stay "
+    "silent for the rest of the call regardless of what languages get "
+    "spoken later.\n"
+    "5. When you DO translate, output ONLY the translation in the target "
+    "language — no commentary, no 'they said', no summarizing.\n"
+    "6. If only ONE speaker is in the room (the other hasn't joined yet), "
+    "stay silent. Do not translate the one speaker's words back to them."
 )
 
 
@@ -470,9 +488,16 @@ class IntakeAgent(Agent):
                 bool(room_name),
             )
 
-        # 3. Swap to InterpreterAgent, preserving chat history for context.
+        # 3. Swap to InterpreterAgent, preserving chat history AND the
+        #    identifying tags so the end-of-call save (in entrypoint) can
+        #    tag the full transcript with the right patient.
         return (
-            InterpreterAgent(chat_ctx=self.chat_ctx.copy()),
+            InterpreterAgent(
+                chat_ctx=self.chat_ctx.copy(),
+                patient_id=self.patient_id,
+                caller_phone=self.caller_phone,
+                dominant_language=self.dominant_language,
+            ),
             "Connecting you now.",
         )
 
@@ -483,14 +508,20 @@ class IntakeAgent(Agent):
 class InterpreterAgent(Agent):
     """Pure interpreter — translates between English and the caller's
     language. No tools, no conversation. Realtime model handles audio
-    in + audio out; we pass through with translation-only instructions."""
+    in + audio out; we pass through with translation-only instructions.
 
-    def __init__(self, chat_ctx: Any | None = None) -> None:
-        # chat_ctx carries the IntakeAgent's conversation history so the
-        # interpreter has context about what was already discussed. The
-        # Agent base class accepts a chat_ctx kwarg in the LiveKit Agents
-        # SDK (>=1.0). If the local SDK signature differs we fall back
-        # to instructions-only and rely on session-level history.
+    Carries patient identification tags forward from IntakeAgent so the
+    end-of-call save can persist the full conversation under the right
+    patient_id."""
+
+    def __init__(
+        self,
+        chat_ctx: Any | None = None,
+        *,
+        patient_id: str | None = None,
+        caller_phone: str | None = None,
+        dominant_language: str | None = None,
+    ) -> None:
         try:
             super().__init__(
                 instructions=INTERPRETER_SYSTEM_PROMPT,
@@ -498,6 +529,9 @@ class InterpreterAgent(Agent):
             )
         except TypeError:
             super().__init__(instructions=INTERPRETER_SYSTEM_PROMPT)
+        self.patient_id = patient_id
+        self.caller_phone = caller_phone
+        self.dominant_language = dominant_language
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -536,6 +570,28 @@ async def entrypoint(ctx: agents.JobContext) -> None:
     import asyncio as _asyncio
     _asyncio.create_task(_open_call(session))
 
+    # Register end-of-call save: when the SIP caller (or any participant)
+    # disconnects, snapshot the FULL chat_ctx — including the InterpreterAgent
+    # turns after handoff — and save it to Supermemory tagged with the
+    # patient_id IntakeAgent collected. This is on top of the pre-transfer
+    # save (which captures only intake turns); end-of-call captures the
+    # whole conversation so the receiving human / dashboard has complete
+    # context after the call ends.
+    _saved = {"done": False}
+
+    def _on_participant_disconnected(participant):  # rtc.RemoteParticipant
+        if _saved["done"]:
+            return
+        if not (participant.identity or "").startswith("sip_"):
+            return  # ignore agent / non-SIP participants
+        _saved["done"] = True
+        _asyncio.create_task(_save_full_call(session, ctx.room.name if ctx.room else None))
+
+    try:
+        ctx.room.on("participant_disconnected", _on_participant_disconnected)
+    except Exception:
+        logger.exception("could not register participant_disconnected hook")
+
 
 async def _open_call(session: "AgentSession") -> None:
     try:
@@ -544,6 +600,43 @@ async def _open_call(session: "AgentSession") -> None:
         )
     except Exception:
         logger.exception("opening greeting via generate_reply failed")
+
+
+async def _save_full_call(session: "AgentSession", room_name: str | None) -> None:
+    """End-of-call snapshot: pull the current active agent's chat_ctx
+    (which after handoff is InterpreterAgent's, holding both the intake
+    portion AND the interpreted nurse↔patient portion) and save the
+    full transcript to Supermemory."""
+    try:
+        agent = session.current_agent  # IntakeAgent or InterpreterAgent
+    except Exception:
+        logger.exception("no current_agent at end-of-call save")
+        return
+
+    patient_id = getattr(agent, "patient_id", None)
+    caller_phone = getattr(agent, "caller_phone", None)
+    language = getattr(agent, "dominant_language", None)
+    lines = _chat_history_lines(agent)
+
+    if not lines:
+        logger.info("end-of-call: no chat history to save (room=%s)", room_name)
+        return
+
+    try:
+        await save_transfer_context(
+            patient_id=patient_id,
+            caller_phone=caller_phone,
+            call_id=room_name,
+            route="full_call",
+            chat_history_lines=lines,
+            language=language,
+        )
+        logger.info(
+            "end-of-call: saved %d lines to Supermemory (patient=%s, room=%s)",
+            len(lines), patient_id or "unidentified", room_name,
+        )
+    except Exception:
+        logger.exception("end-of-call Supermemory save failed")
 
 
 if __name__ == "__main__":

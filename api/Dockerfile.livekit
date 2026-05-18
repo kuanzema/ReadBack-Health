@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1.7
+# LiveKit Agents worker image. NOT an HTTP server — this connects out to
+# LiveKit Cloud over WebSocket and waits for room dispatches. Designed for
+# Fly.io machines (always-on, no autoscale-to-zero).
+FROM python:3.11-slim
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+ENV UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+
+COPY app ./app
+COPY data ./data
+
+# Pre-download Silero VAD weights (livekit-plugins-silero). Without this the
+# first call into a fresh machine would download ~50MB before answering.
+RUN uv run python -c "from livekit.plugins import silero; silero.VAD.load()" || true
+
+# `start` runs the worker against the configured LiveKit URL and stays
+# connected, accepting room dispatches as they arrive. `dev` is for
+# hot-reload during local development.
+CMD ["uv", "run", "python", "-m", "app.livekit_agent.agent", "start"]
