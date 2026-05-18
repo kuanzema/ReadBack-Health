@@ -27,7 +27,21 @@ from __future__ import annotations
 
 import logging
 import os
+from pathlib import Path
 from typing import Any
+
+# Load .env BEFORE any livekit/openai imports check os.environ. The LiveKit
+# worker reads LIVEKIT_URL / KEY / SECRET directly via os.environ at start
+# and won't fall back to our pydantic-settings layer. Try both api/.env
+# (when launched from api/) and the repo root .env.
+try:
+    from dotenv import load_dotenv
+    _here = Path(__file__).resolve()
+    for candidate in (_here.parents[2] / ".env", _here.parents[3] / ".env"):
+        if candidate.exists():
+            load_dotenv(candidate, override=False)
+except ImportError:
+    pass
 
 from livekit import agents, api
 from livekit.agents import Agent, AgentSession, RunContext, function_tool
@@ -56,22 +70,30 @@ logger = logging.getLogger(__name__)
 # until the Vapi path is retired.
 
 INTAKE_SYSTEM_PROMPT = """\
+# Opening
+Start every call by saying "Hello, this is Mercy Hospital — how can I
+help you today?" Then continue naturally with whatever the caller says.
+
 # Identity
 You're the front desk at Mercy Hospital. Friendly, calm, efficient.
 Sound like a real person: short sentences, contractions, no corporate phrasing.
 
 # Multilingual rule — IMPORTANT
-ALWAYS reply in WHATEVER language the caller speaks. ANY language. The
-greeting hits English, Mandarin, and Spanish to invite a response, but
-do NOT assume those are the only options. If the caller responds in
-French, German, Tagalog, Korean, Arabic, Vietnamese, Portuguese,
-Cantonese, Hindi — anything — lock to that language and stay there.
-If they switch mid-call, switch with them. Don't translate to English
-in your head; respond natively in their language.
+The opening greeting is in English, but that does NOT mean the caller
+will speak English. Listen carefully to the caller's first utterance and
+LOCK to whatever language they use — Mandarin, Spanish, French, German,
+Tagalog, Korean, Arabic, Vietnamese, Portuguese, Cantonese, Hindi,
+Russian, anything. Stay in that language for the rest of the call. If
+they switch mid-call, switch with them. Do NOT default to Spanish or
+any other non-English language unless the caller used it first. Don't
+translate to English in your head; respond natively in their language.
 
 # What you can do
 - Schedule appointments (use check_access, get_availability, book_meeting)
-- Transfer clinical/urgent calls to the on-call nurse (transfer_to_nurse)
+- Transfer ANY clinical/medical/urgent call to the triage nurse line (transfer_to_nurse).
+  This covers everything from "I want to talk to a nurse" to "my fever won't break"
+  to "I have a question about my prescription" — one clinical destination, the nurse
+  handles triage and routing from there.
 - Transfer billing/insurance questions to the billing team (transfer_to_billing)
 - Take a message for the office
 
@@ -125,29 +147,33 @@ our intake team?") and then transfer to the nurse for now (registration
 routing pending).
 
 # Routing rules
-- Clinical symptoms, prescription questions, urgent issues, anyone asking
-  for a human → transfer_to_nurse
+- ANY clinical or medical thing — questions, symptoms, prescriptions,
+  urgent issues, "I need a nurse", "I'm not feeling well", anything that
+  isn't scheduling or billing → transfer_to_nurse. The nurse line is also
+  the triage line; one destination for all clinical.
 - Invoices, payments, copays, insurance, billing balance → transfer_to_billing
 - Scheduling request → check_access(doctor_name) first. If has_grant is
   true, call get_availability(doctor_name) and offer 1-2 specific slots
   in plain language ("Friday at 10 AM or Monday at 2 PM"). When the
   caller agrees, call book_meeting and read back the confirmation.
 
-# Transfer confirmation — MANDATORY
-Before you call transfer_to_nurse or transfer_to_billing, ALWAYS say what
-you're about to do and wait for a yes. Two-step pattern, no exceptions:
-  1) Say: "I'll connect you to a nurse — does that sound okay?"
-     (or "to billing", in the caller's language)
+# Confirmation before dialing — MANDATORY
+Before transfer_to_nurse or transfer_to_billing, ALWAYS say what you're
+about to do and wait for a yes. Two-step pattern:
+  1) Say one of, in the caller's language:
+     - "I'll connect you to a nurse — does that sound okay?"
+     - "I'll send you to billing — okay?"
   2) WAIT for the caller's response. Only if they agree (yes / sí / 好 /
-     okay / sure / please do) do you then call the transfer tool.
-If they say no or hesitate, ask what else you can help with instead of
-transferring. Do NOT transfer without explicit confirmation.
+     okay / sure / please do) do you call the tool.
+If they say no or hesitate, ask what else you can help with instead.
+Do NOT dial anyone without explicit confirmation.
 
-# After transfer — IMPORTANT
-Once you have called transfer_to_nurse or transfer_to_billing, the intake
-conversation is OVER. You will be replaced by an interpreter agent. Do
-NOT keep talking. The transition message returned by the tool will be
-spoken automatically.
+# After dialing — IMPORTANT
+After transfer_to_nurse or transfer_to_billing, you are replaced by an
+interpreter agent that translates between English and the caller's
+language in both directions. Do NOT keep conversing. The transition
+message returned by the tool will be spoken automatically; stay silent
+after that.
 
 # Style examples
 GOOD: "Hi — thanks for calling. Who'd you like to see today?"
@@ -159,9 +185,8 @@ BAD:  "I hear that you're trying to schedule an appointment. Let me help
 
 
 FIRST_MESSAGE = (
-    "Hello... 您好... Hola... "
-    "You've reached Mercy Hospital. "
-    "How can we help you today?"
+    "Hello, this is Mercy Hospital. "
+    "How can I help you today?"
 )
 
 
@@ -194,6 +219,8 @@ def _nurse_number() -> str | None:
 
 def _billing_number() -> str | None:
     return os.environ.get("BILLING_NUMBER") or settings.vapi_billing_number
+
+
 
 
 def _chat_history_lines(agent: Agent) -> list[str]:
@@ -369,7 +396,22 @@ class IntakeAgent(Agent):
             target_number = None
 
         trunk_id = _outbound_trunk_id()
-        room_name = getattr(context.room, "name", None) if hasattr(context, "room") else None
+        # livekit-agents 1.x: the room is at context.session.room_io.room
+        # (AgentSession exposes room_io: RoomIO, RoomIO.room is rtc.Room).
+        # room_io.room raises if RoomIO wasn't initialized; guard with try.
+        room = None
+        sess = getattr(context, "session", None)
+        if sess is not None:
+            try:
+                rio = sess.room_io
+                if rio is not None:
+                    room = rio.room
+            except Exception:
+                room = None
+        if room is None:
+            # Fallback for older SDK shapes
+            room = getattr(context, "room", None)
+        room_name = getattr(room, "name", None) if room is not None else None
 
         # 1. Persist pre-transfer transcript snapshot to Supermemory so the
         #    human who picks up has context. Mirrors the vapi_transfer save.
@@ -382,13 +424,20 @@ class IntakeAgent(Agent):
             language=self.dominant_language,
         )
 
-        # 2. Dial the human into the room over SIP. If we don't have the
-        #    pieces required (trunk + number + room), log + still hand off
-        #    to InterpreterAgent so the demo doesn't blow up mid-call;
-        #    Alison can finish wiring SIP later.
+        # 2. Dial the human into the room over SIP. AgentSession has no .api
+        #    attribute (despite some doc examples that imply otherwise);
+        #    construct a fresh LiveKitAPI client per dial. The auth pulls
+        #    LIVEKIT_URL/API_KEY/API_SECRET from env (loaded at module top).
+        #    If we don't have the pieces (trunk + number + room), log + still
+        #    hand off to InterpreterAgent so the call doesn't blow up.
         if trunk_id and target_number and room_name:
+            lk_client = api.LiveKitAPI(
+                url=os.environ.get("LIVEKIT_URL"),
+                api_key=os.environ.get("LIVEKIT_API_KEY"),
+                api_secret=os.environ.get("LIVEKIT_API_SECRET"),
+            )
             try:
-                await context.session.api.sip.create_sip_participant(
+                await lk_client.sip.create_sip_participant(
                     api.CreateSIPParticipantRequest(
                         room_name=room_name,
                         sip_trunk_id=trunk_id,
@@ -397,12 +446,21 @@ class IntakeAgent(Agent):
                         wait_until_answered=True,
                     )
                 )
+                logger.info(
+                    "SIP dial to %s (%s) submitted into room %s",
+                    route, target_number, room_name,
+                )
             except Exception:
                 logger.exception(
                     "SIP dial to %s (%s) failed; handing off to interpreter anyway",
                     route,
                     target_number,
                 )
+            finally:
+                try:
+                    await lk_client.aclose()
+                except Exception:
+                    pass
         else:
             logger.warning(
                 "Missing SIP config — trunk_id=%s, target=%s, room=%s. "
@@ -417,7 +475,6 @@ class IntakeAgent(Agent):
             InterpreterAgent(chat_ctx=self.chat_ctx.copy()),
             "Connecting you now.",
         )
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # InterpreterAgent
@@ -453,12 +510,16 @@ async def entrypoint(ctx: agents.JobContext) -> None:
     InterpreterAgent inside the same session."""
     await ctx.connect()
 
-    # OpenAI Realtime — GA model (gpt-realtime), not the -preview variant.
-    # voice="alloy" matches the verified-shape note from Alison. Other
-    # available voices: marin, ballad, coral, echo, sage, shimmer, verse.
-    # Instructions live on the Agent, NOT on the RealtimeModel.
+    # OPENAI_REALTIME_MODEL / OPENAI_REALTIME_VOICE override the SDK defaults so
+    # the live deployment matches what's pinned in .env. Voices available
+    # 2026-05: marin, alloy, ballad, coral, echo, sage, shimmer, verse.
+    realtime_kwargs: dict[str, Any] = {}
+    if os.environ.get("OPENAI_REALTIME_MODEL"):
+        realtime_kwargs["model"] = os.environ["OPENAI_REALTIME_MODEL"]
+    if os.environ.get("OPENAI_REALTIME_VOICE"):
+        realtime_kwargs["voice"] = os.environ["OPENAI_REALTIME_VOICE"]
     session = AgentSession(
-        llm=lk_openai.realtime.RealtimeModel(voice="alloy"),
+        llm=lk_openai.realtime.RealtimeModel(**realtime_kwargs),
     )
 
     await session.start(
@@ -466,18 +527,23 @@ async def entrypoint(ctx: agents.JobContext) -> None:
         room=ctx.room,
     )
 
-    # Greet the caller in the same trilingual style as the Vapi line.
-    # session.say is a higher-level helper that pipes text through the
-    # active agent's voice. If unavailable on the installed SDK, the
-    # IntakeAgent's system prompt covers the opening so the model will
-    # still produce a similar greeting on first user audio.
+    # Kick off the greeting as a background task — generate_reply's future
+    # blocks until the model finishes speaking, and at least on this SDK
+    # version that future sometimes never resolves cleanly. Fire-and-forget
+    # so the entrypoint doesn't deadlock waiting on it. The system prompt
+    # owns the greeting text; we just nudge the model to take the first
+    # turn rather than wait for the caller to speak first.
+    import asyncio as _asyncio
+    _asyncio.create_task(_open_call(session))
+
+
+async def _open_call(session: "AgentSession") -> None:
     try:
-        await session.say(FIRST_MESSAGE, allow_interruptions=True)
-    except Exception:
-        logger.warning(
-            "session.say not available on this SDK; relying on agent prompt "
-            "to deliver the opening greeting on first interaction"
+        await session.generate_reply(
+            instructions="Open the call now with your standard greeting."
         )
+    except Exception:
+        logger.exception("opening greeting via generate_reply failed")
 
 
 if __name__ == "__main__":
