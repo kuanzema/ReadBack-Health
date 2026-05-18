@@ -24,6 +24,12 @@ const tools: { title: string; description: string; href: string }[] = [
       "Send a templated follow-up email (or SMS via AgentPhone) through the follow-up service end-to-end.",
     href: "/debug/agentmail",
   },
+  {
+    title: "Voice",
+    description:
+      "Browser WebRTC tester for OpenAI gpt-realtime-2. Auto-detects language. LiveKit / Vapi / AgentPhone provider stubs prove the abstraction.",
+    href: "/debug/voice",
+  },
 ];
 
 export default function DebugIndexPage() {
