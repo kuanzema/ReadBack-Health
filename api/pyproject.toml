@@ -12,6 +12,13 @@ dependencies = [
     "supabase>=2.9",
     "httpx>=0.27",
     "openai>=1.54",
+    # LiveKit Agents pipeline (api/app/livekit_agent/) — runs side-by-side
+    # with the Vapi webhook path. Realtime audio is via OpenAI gpt-realtime;
+    # silero is here for VAD if we ever switch off pure Realtime.
+    "livekit-agents>=1.0",
+    "livekit-plugins-openai>=1.0",
+    "livekit-plugins-silero>=1.0",
+    "livekit-api>=1.0",
 ]
 
 [dependency-groups]
