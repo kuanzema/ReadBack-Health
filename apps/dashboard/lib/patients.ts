@@ -1,87 +1,55 @@
 import "server-only";
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import {
-  listCrowdPatients,
+  getPatientById,
+  listAllPatients,
   rowToCallTask,
   rowToPatient,
-  type CrowdPatientRow,
+  type PatientRow,
 } from "@/lib/patient-store";
 import type { CallTask, Patient } from "@/lib/types";
 
-interface PatientsFile {
-  _meta: {
-    description: string;
-    asOfDate: string;
-    patientCount: number;
-  };
-  patients: Patient[];
-}
-
-let cache: PatientsFile | null = null;
-
-function load(): PatientsFile {
-  if (cache) return cache;
-  const path = join(process.cwd(), "..", "..", "data", "patients.json");
-  const raw = readFileSync(path, "utf8");
-  cache = JSON.parse(raw) as PatientsFile;
-  return cache;
-}
-
-/** Pre-seeded demo patients (10 rows from data/patients.json). */
-export function getSeedPatients(): Patient[] {
-  return load().patients;
-}
-
-/** Pre-seeded demo patient by id. */
-export function getSeedPatient(id: string): Patient | undefined {
-  return load().patients.find((p) => p.id === id);
-}
-
 /**
- * All patients — seed (JSON) + crowd intakes (Supabase). Async because crowd
- * data lives in Supabase and may grow during the demo as callers register.
+ * All patients — seed + crowd intakes — pulled from Supabase. Ordering is
+ * driven by {@link listAllPatients}: crowd intakes first (most recent), then
+ * seed patients by id.
  */
 export async function getAllPatients(): Promise<Patient[]> {
-  let crowd: CrowdPatientRow[] = [];
   try {
-    crowd = await listCrowdPatients();
+    const rows = await listAllPatients();
+    return rows.map(rowToPatient);
   } catch (err) {
-    // Don't crash the dashboard if Supabase is unavailable during a demo —
-    // we still want the seed patients to render.
-    console.warn("[patients] listCrowdPatients failed, returning seed-only:", err);
+    console.warn("[patients] listAllPatients failed, returning empty list:", err);
+    return [];
   }
-
-  return [...crowd.map(rowToPatient), ...getSeedPatients()];
 }
 
 export async function getPatient(id: string): Promise<Patient | undefined> {
-  // Hot path: seed patients are always in memory.
-  const seed = getSeedPatient(id);
-  if (seed) return seed;
-
-  // Crowd patients: look them up in the merged list.
-  const all = await getAllPatients();
-  return all.find((p) => p.id === id);
+  try {
+    const row = await getPatientById(id);
+    return row ? rowToPatient(row) : undefined;
+  } catch (err) {
+    console.warn(`[patients] getPatientById(${id}) failed:`, err);
+    return undefined;
+  }
 }
 
 /**
- * Build the left-rail call queue. Crowd intakes appear at the top (most recent
- * first), then the original 10 seeded tasks. Each crowd row gets a "New patient
- * intake" task type via {@link rowToCallTask}.
+ * Build the left-rail call queue. Crowd intakes appear at the top with a
+ * "New patient intake" task; seed patients get a derived task based on their
+ * chart (see {@link deriveTask}).
  */
 export async function getCallQueue(): Promise<CallTask[]> {
-  let crowd: CrowdPatientRow[] = [];
+  let rows: PatientRow[] = [];
   try {
-    crowd = await listCrowdPatients();
+    rows = await listAllPatients();
   } catch (err) {
-    console.warn("[patients] listCrowdPatients failed, returning seed-only queue:", err);
+    console.warn("[patients] listAllPatients failed, returning empty queue:", err);
   }
 
-  const seedTasks = load().patients.map(deriveTask);
-  return [...crowd.map(rowToCallTask), ...seedTasks];
+  return rows.map((r) =>
+    r.intake_source === "crowd" ? rowToCallTask(r) : deriveTask(rowToPatient(r)),
+  );
 }
 
 /**
