@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import appointmentEmailRequest from "../../../packages/contracts/examples/followup-request.appointment-confirmed.email.en.json";
 import appointmentSmsRequest from "../../../packages/contracts/examples/followup-request.appointment-confirmed.sms.zh-CN.json";
+import appointmentSmsWithPaymentRequest from "../../../packages/contracts/examples/followup-request.appointment-confirmed.sms.zh-CN.with-payment.json";
 import { FollowUpRequestSchema } from "@readback/contracts";
 import { resolveFollowUpChannel } from "./channel-router";
-import { renderFollowUpMessage } from "./templates";
+import {
+  renderFollowUpMessage,
+  renderPaymentConfirmationMessage,
+} from "./templates";
 
 describe("renderFollowUpMessage", () => {
   it("renders Chinese SMS from the routed contract example", () => {
@@ -47,4 +51,31 @@ describe("renderFollowUpMessage", () => {
 
     expect(message.html).toContain("Emily &lt;Carter&gt;");
   });
+
+  it("adds a copay payment link when a quote is attached", () => {
+    const request = FollowUpRequestSchema.parse(appointmentSmsWithPaymentRequest);
+    const message = renderFollowUpMessage(request, "sms");
+
+    expect(message.text).toContain("预估自付额：$25.00");
+    expect(message.text).toContain("https://invoice.stripe.com/i/test_123");
+  });
+
+  it("renders a paid copay confirmation for the selected channel", () => {
+    const message = renderPaymentConfirmationMessage(
+      {
+        patient_display_name: "Emily Carter",
+        clinic_name: "Redwood Family Health",
+        provider_name: "Dr. Lisa Chen",
+        start_display: "5月17日上午9:20",
+        amount_paid_cents: 2500,
+        payment_url: "https://invoice.stripe.com/i/test_paid",
+        language: "zh-CN",
+      },
+      "sms",
+    );
+
+    expect(message.text).toContain("已收到您 $25.00 的自付额付款");
+    expect(message.text).toContain("https://invoice.stripe.com/i/test_paid");
+  });
+
 });

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { PatientQueue } from "@/components/workbench/patient-queue";
-import { getBrowserSupabase } from "@/lib/supabase/browser";
+import { getOptionalBrowserSupabase } from "@/lib/supabase/browser";
 import type { CallTask } from "@/lib/types";
 
 interface PatientQueueLiveProps {
@@ -59,7 +59,11 @@ export function PatientQueueLive({ initialTasks, selectedId }: PatientQueueLiveP
   }, [initialTasks]);
 
   useEffect(() => {
-    const supabase = getBrowserSupabase();
+    const supabase = getOptionalBrowserSupabase();
+    if (!supabase) {
+      return;
+    }
+
     const channel = supabase
       .channel("patient-queue-live")
       .on(

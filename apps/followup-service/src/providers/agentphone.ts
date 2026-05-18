@@ -10,6 +10,7 @@ export type AgentPhoneProviderConfig = {
   agentId: string;
   numberId?: string;
   apiBaseUrl?: string;
+  requestTimeoutMs?: number;
   fetch?: typeof fetch;
 };
 
@@ -24,19 +25,33 @@ export class AgentPhoneProvider implements DeliveryProvider {
   }
 
   async sendSms(input: SmsDeliveryInput): Promise<DeliveryProviderResult> {
-    const response = await this.fetchImpl(`${this.apiBaseUrl}/messages`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.config.apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        agent_id: this.config.agentId,
-        to_number: input.to_number,
-        body: input.message.text,
-        ...(this.config.numberId ? { number_id: this.config.numberId } : {}),
-      }),
-    });
+    const timeoutMs = this.config.requestTimeoutMs ?? 10_000;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.apiBaseUrl}/messages`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          Authorization: `Bearer ${this.config.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          agent_id: this.config.agentId,
+          to_number: input.to_number,
+          body: input.message.text,
+          ...(this.config.numberId ? { number_id: this.config.numberId } : {}),
+        }),
+      });
+    } catch (error) {
+      if (isAbortError(error)) {
+        throw new Error(`AgentPhone request timed out after ${timeoutMs}ms`);
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
 
     const body = await parseJson(response);
     if (!response.ok) {
@@ -99,6 +114,10 @@ function providerErrorMessage(
   }
 
   return `${provider} request failed with status ${status}`;
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === "AbortError";
 }
 
 function extractErrorMessage(body: unknown): string | undefined {

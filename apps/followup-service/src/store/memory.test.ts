@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import sentResult from "../../../../packages/contracts/examples/followup-result.sent.json";
-import { FollowUpResultSchema } from "@readback/contracts";
+import paymentQuote from "../../../../packages/contracts/examples/payment-quote.link-created.json";
+import { FollowUpResultSchema, PaymentQuoteSchema } from "@readback/contracts";
 import { MemoryFollowUpStore } from "./memory";
 
 describe("MemoryFollowUpStore", () => {
@@ -25,5 +26,22 @@ describe("MemoryFollowUpStore", () => {
       claimed: false,
       existingResult: result,
     });
+  });
+
+  it("stores payment quotes under their own idempotency keys", async () => {
+    const store = new MemoryFollowUpStore();
+    const quote = PaymentQuoteSchema.parse(paymentQuote);
+    const key = "pat_emily_carter:appt_123:copay:2500:USD";
+
+    await expect(store.claimPaymentQuoteKey(key)).resolves.toEqual({
+      claimed: true,
+    });
+    await store.savePaymentQuote(key, quote);
+
+    await expect(store.claimPaymentQuoteKey(key)).resolves.toEqual({
+      claimed: false,
+      existingQuote: quote,
+    });
+    await expect(store.getPaymentQuoteByKey(key)).resolves.toEqual(quote);
   });
 });

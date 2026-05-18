@@ -1,0 +1,33 @@
+{
+  "event_type": "copay_invoice_paid",
+  "call_id": "call_2026_05_17_001",
+  "patient": {
+    "patient_id": "pat_emily_carter",
+    "display_name": "Emily Carter",
+    "recipient": {
+      "phone_e164": "+13127098123",
+      "email": "patient@example.com"
+    }
+  },
+  "appointment": {
+    "appointment_id": "appt_123",
+    "provider_name": "Dr. Lisa Chen",
+    "location_name": "Downtown Clinic",
+    "start_at": "2026-05-17T16:20:00Z",
+    "start_display": "May 17 at 9:20 AM"
+  },
+  "billing": {
+    "invoice_id": "pq_001",
+    "invoice_type": "copay",
+    "amount_due_cents": 2500,
+    "amount_paid_cents": 2500,
+    "currency": "USD",
+    "status": "paid",
+    "payment_url": "https://invoice.stripe.com/i/test_123",
+    "provider": "stripe",
+    "provider_invoice_id": "in_test_123",
+    "provider_customer_id": "cus_test_123",
+    "created_at": "2026-05-17T16:04:10.000Z",
+    "paid_at": "2026-05-17T16:08:10.000Z"
+  }
+}

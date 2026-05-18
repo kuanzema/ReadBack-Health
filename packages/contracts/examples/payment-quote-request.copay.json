@@ -1,0 +1,22 @@
+{
+  "call_id": "call_2026_05_17_001",
+  "patient_id": "pat_emily_carter",
+  "patient_display_name": "Emily Carter",
+  "recipient": {
+    "phone_e164": "+13127098123",
+    "email": "makuanze@gmail.com"
+  },
+  "clinic": {
+    "name": "Redwood Family Health"
+  },
+  "appointment": {
+    "appointment_id": "appt_123",
+    "provider_name": "Dr. Lisa Chen",
+    "location_name": "Downtown Clinic",
+    "start_at": "2026-05-17T16:20:00Z",
+    "start_display": "May 17 at 9:20 AM",
+    "copay_cents": 2500,
+    "currency": "USD"
+  },
+  "description": "Copay for confirmed appointment with Dr. Lisa Chen"
+}

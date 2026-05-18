@@ -1,0 +1,39 @@
+# Fly.io app for the LiveKit Agents worker.
+# Deploy from api/:
+#   fly launch --config fly.livekit.toml --dockerfile Dockerfile.livekit --no-deploy
+#   fly secrets set LIVEKIT_URL=... LIVEKIT_API_KEY=... LIVEKIT_API_SECRET=... \
+#     OPENAI_API_KEY=... OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview \
+#     OPENAI_REALTIME_VOICE=marin \
+#     VAPI_NURSE_NUMBER=+16463258481 VAPI_BILLING_NUMBER=+12133003199 \
+#     SUPERMEMORY_API_KEY=... GOOGLE_API_KEY=... \
+#     LIVEKIT_SIP_OUTBOUND_TRUNK_ID=ST_xxx \
+#     --config fly.livekit.toml
+#   fly deploy --config fly.livekit.toml --dockerfile Dockerfile.livekit
+
+app = "readback-health-livekit"
+primary_region = "iad"   # us-east-1 equivalent; close to LiveKit Cloud default
+
+[build]
+  dockerfile = "Dockerfile.livekit"
+
+# No [http_service] block — this isn't an HTTP server. The worker dials
+# OUT to LiveKit Cloud and waits for room jobs. We just need the machine
+# to stay running.
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
+
+[deploy]
+  # Always keep one machine running so a call never waits for cold start.
+  strategy = "rolling"
+
+[[restart]]
+  policy = "on-failure"
+  retries = 5
+
+# auto_start_machines = false / min_machines_running = 1 keeps the worker
+# always-on (Fly's default is to scale to zero). For a bake-off where
+# callers must reach a live agent immediately, this is required.
+[checks]
+  # No HTTP healthcheck — process liveness is enough; Fly restarts on exit.
