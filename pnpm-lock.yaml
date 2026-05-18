@@ -44,6 +44,15 @@ importers:
       '@google/genai':
         specifier: ^2.3.0
         version: 2.3.0(@modelcontextprotocol/sdk@1.29.0(zod@3.25.76))
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.29.0
+        version: 1.29.0(zod@3.25.76)
+      '@readback/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@readback/paysponge':
+        specifier: workspace:*
+        version: link:../../packages/paysponge
       '@supabase/supabase-js':
         specifier: ^2.105.4
         version: 2.105.4
@@ -151,6 +160,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/fixtures
 
+  apps/ios: {}
+
   apps/management-api:
     dependencies:
       '@readback/config':
@@ -185,6 +196,15 @@ importers:
       '@readback/contracts':
         specifier: workspace:*
         version: link:../contracts
+
+  packages/paysponge:
+    dependencies:
+      '@readback/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      zod:
+        specifier: ^3.25.0
+        version: 3.25.76
 
 packages:
 

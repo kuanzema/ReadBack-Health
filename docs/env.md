@@ -17,12 +17,27 @@ Copy `.env.example` to `.env.local` for local development. Do not commit real se
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are the browser-safe Supabase values for the dashboard.
 - `SUPERMEMORY_API_KEY` and `SUPERMEMORY_CONTAINER_TAG` store lightweight context such as summaries, preferences, language history, and frustration notes.
 
+## Payments — PaySponge
+
+The hospital copay flow uses PaySponge. The same `sponge_live_…` key authenticates
+the dashboard's server-side SDK and the Sponge MCP dev tools.
+
+- `PAYSPONGE_API_KEY` — `sponge_live_…` from the merchant dashboard. **Lives in `.env.local` only.**
+- `PAYSPONGE_API_BASE_URL` — default `https://gateway.paysponge.com`.
+- `PAYSPONGE_WEBHOOK_URL` — HTTPS URL the dashboard exposes as `POST /api/paysponge/webhook`. Typically a tunnel (ngrok/cloudflared) in dev. When unset, the dashboard derives it from `APP_BASE_URL`.
+- `PAYSPONGE_WEBHOOK_SECRET` — HMAC-SHA256 secret from the PaySponge dashboard's webhook settings.
+- `PAYSPONGE_DEFAULT_NETWORK` — default `base`; one of `base`, `solana`, `tempo`, `ethereum`, `polygon`.
+- `DASHBOARD_API_BASE_URL` — the URL the follow-up service hits to mint payment links. Defaults to `APP_BASE_URL`.
+
+KYC / USD bank rails (PaySponge `bank_onboard`) are **not** wired in v1 — payments
+ride crypto rails only (USDC on the chains above).
+
 ## Optional sponsor coverage
 
-- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_PRICE_ID_COPAY` are P2 only.
 - `MOSS_PROJECT_ID`, `MOSS_PROJECT_KEY`, and `MOSS_INDEX_NAME` are only for retrieval over docs or clinic policy.
 - `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, and `LIVEKIT_URL` are only for audio routing if AgentPhone/OpenAI requires a media room.
 - `BROWSER_USE_API_KEY` and `PLAYWRIGHT_BASE_URL` are only for scheduler automation or E2E verification.
+- `STRIPE_*` variables are superseded by `PAYSPONGE_*` and kept blank only for reference. Safe to remove.
 
 ## Python
 

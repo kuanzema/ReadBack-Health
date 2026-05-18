@@ -26,27 +26,50 @@ const WHAT_TO_BRING_EN = [
 ];
 const WHAT_TO_BRING_ZH = ["带照片的身份证件", "保险卡", "当前正在服用的药物清单"];
 
+export type FollowUpMessageExtras = {
+  paymentUrl?: string;
+  copayCents?: number;
+};
+
 export function renderFollowUpMessage(
   request: FollowUpRequest,
   channel: FollowUpChannel,
+  extras: FollowUpMessageExtras = {},
 ): FollowUpMessage {
   if (request.followup_reason !== "appointment_confirmed") {
     throw new Error(`Unsupported follow-up reason: ${request.followup_reason}`);
   }
 
   return request.language === "zh-CN"
-    ? renderChineseAppointmentConfirmation(request, channel)
-    : renderEnglishAppointmentConfirmation(request, channel);
+    ? renderChineseAppointmentConfirmation(request, channel, extras)
+    : renderEnglishAppointmentConfirmation(request, channel, extras);
+}
+
+function formatCopay(cents: number | undefined): string | undefined {
+  if (cents === undefined || cents <= 0) return undefined;
+  const dollars = cents / 100;
+  return dollars.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: dollars % 1 === 0 ? 0 : 2,
+  });
 }
 
 function renderEnglishAppointmentConfirmation(
   request: FollowUpRequest,
   channel: FollowUpChannel,
+  extras: FollowUpMessageExtras,
 ): FollowUpMessage {
   const arrivalLine = renderArrivalLine(request, "en");
+  const copay = formatCopay(extras.copayCents ?? request.appointment.copay_cents);
+  const paymentSmsLine = extras.paymentUrl
+    ? `Pay your${copay ? ` ${copay}` : ""} copay: ${extras.paymentUrl}`
+    : undefined;
+
   const smsText = [
     `${request.clinic.name}: Your appointment with ${request.appointment.provider_name} is confirmed for ${request.appointment.start_display} at ${request.appointment.location_name}.`,
     arrivalLine,
+    paymentSmsLine,
   ]
     .filter(Boolean)
     .join(" ");
@@ -55,7 +78,7 @@ function renderEnglishAppointmentConfirmation(
     return { text: smsText };
   }
 
-  const text = renderEnglishPlainTextEmail(request, arrivalLine);
+  const text = renderEnglishPlainTextEmail(request, arrivalLine, extras, copay);
   const html = renderRichEmailHtml({
     language: "en",
     patientName: request.patient_display_name,
@@ -64,6 +87,8 @@ function renderEnglishAppointmentConfirmation(
     locationName: request.appointment.location_name,
     clinicName: request.clinic.name,
     arrivalMinutes: request.clinic.arrival_minutes_early,
+    paymentUrl: extras.paymentUrl,
+    copayDisplay: copay,
   });
 
   return {
@@ -76,11 +101,18 @@ function renderEnglishAppointmentConfirmation(
 function renderChineseAppointmentConfirmation(
   request: FollowUpRequest,
   channel: FollowUpChannel,
+  extras: FollowUpMessageExtras,
 ): FollowUpMessage {
   const arrivalLine = renderArrivalLine(request, "zh-CN");
+  const copay = formatCopay(extras.copayCents ?? request.appointment.copay_cents);
+  const paymentSmsLine = extras.paymentUrl
+    ? `请支付您${copay ? ` ${copay} ` : ""}的自付款：${extras.paymentUrl}`
+    : undefined;
+
   const smsText = [
     `${request.clinic.name}: 您与 ${request.appointment.provider_name} 的预约已确认，时间是 ${request.appointment.start_display}，地点是 ${request.appointment.location_name}。`,
     arrivalLine,
+    paymentSmsLine,
   ]
     .filter(Boolean)
     .join("");
@@ -89,7 +121,7 @@ function renderChineseAppointmentConfirmation(
     return { text: smsText };
   }
 
-  const text = renderChinesePlainTextEmail(request, arrivalLine);
+  const text = renderChinesePlainTextEmail(request, arrivalLine, extras, copay);
   const html = renderRichEmailHtml({
     language: "zh-CN",
     patientName: request.patient_display_name,
@@ -98,6 +130,8 @@ function renderChineseAppointmentConfirmation(
     locationName: request.appointment.location_name,
     clinicName: request.clinic.name,
     arrivalMinutes: request.clinic.arrival_minutes_early,
+    paymentUrl: extras.paymentUrl,
+    copayDisplay: copay,
   });
 
   return {
@@ -121,6 +155,8 @@ function renderArrivalLine(
 function renderEnglishPlainTextEmail(
   request: FollowUpRequest,
   arrivalLine: string | undefined,
+  extras: FollowUpMessageExtras,
+  copayDisplay: string | undefined,
 ): string {
   const lines = [
     `Hi ${request.patient_display_name},`,
@@ -132,6 +168,12 @@ function renderEnglishPlainTextEmail(
     `         ${CLINIC_ADDRESS_LINES.join(", ")}`,
   ];
   if (arrivalLine) lines.push("", arrivalLine);
+  if (extras.paymentUrl) {
+    lines.push(
+      "",
+      `Pay your${copayDisplay ? ` ${copayDisplay}` : ""} copay ahead of time: ${extras.paymentUrl}`,
+    );
+  }
   lines.push(
     "",
     "Parking:",
@@ -153,6 +195,8 @@ function renderEnglishPlainTextEmail(
 function renderChinesePlainTextEmail(
   request: FollowUpRequest,
   arrivalLine: string | undefined,
+  extras: FollowUpMessageExtras,
+  copayDisplay: string | undefined,
 ): string {
   const lines = [
     `${request.patient_display_name} 您好，`,
@@ -164,6 +208,12 @@ function renderChinesePlainTextEmail(
     `         ${CLINIC_ADDRESS_LINES.join(", ")}`,
   ];
   if (arrivalLine) lines.push("", arrivalLine);
+  if (extras.paymentUrl) {
+    lines.push(
+      "",
+      `提前支付您${copayDisplay ? ` ${copayDisplay} ` : ""}的自付款：${extras.paymentUrl}`,
+    );
+  }
   lines.push(
     "",
     "停车说明：",
@@ -190,6 +240,8 @@ interface RichEmailParams {
   locationName: string;
   clinicName: string;
   arrivalMinutes?: number;
+  paymentUrl?: string;
+  copayDisplay?: string;
 }
 
 function renderRichEmailHtml(p: RichEmailParams): string {
@@ -273,6 +325,24 @@ function renderRichEmailHtml(p: RichEmailParams): string {
               </table>
             </td>
           </tr>
+          ${
+            p.paymentUrl
+              ? `<!-- Pay copay -->
+          <tr>
+            <td style="padding:24px 32px 0;">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;">
+                <tr>
+                  <td style="padding:18px 20px;">
+                    <div style="font-size:11px;color:#0e7490;text-transform:uppercase;letter-spacing:0.12em;font-weight:600;margin-bottom:6px;">${escapeHtml(L.labels.payCopayLabel)}</div>
+                    <div style="font-size:14px;color:#0f172a;line-height:1.55;margin-bottom:12px;">${escapeHtml(L.labels.payCopayBody(p.copayDisplay))}</div>
+                    <a href="${escapeHtml(p.paymentUrl)}" style="display:inline-block;background:#0f766e;color:#ffffff;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">${escapeHtml(L.labels.payCopayCta)}</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`
+              : ""
+          }
           <!-- Parking -->
           <tr>
             <td style="padding:24px 32px 0;">
@@ -366,6 +436,12 @@ const STRINGS_EN = {
     rescheduleTitle: "Need to reschedule?",
     rescheduleBody:
       "Reply to this email or give us a call. We appreciate at least 24 hours notice when possible.",
+    payCopayLabel: "Copay",
+    payCopayBody: (copay: string | undefined) =>
+      copay
+        ? `Skip the front desk — pay your ${copay} copay ahead of time.`
+        : "Skip the front desk — pay your copay ahead of time.",
+    payCopayCta: "Pay copay",
   },
   footer:
     "You're receiving this because you booked an appointment with Ridgeline Health.",
@@ -387,6 +463,10 @@ const STRINGS_ZH = {
     bring: "请携带",
     rescheduleTitle: "需要改期？",
     rescheduleBody: "请回复此邮件或致电我们。如可能，请至少提前24小时告知。",
+    payCopayLabel: "自付款",
+    payCopayBody: (copay: string | undefined) =>
+      copay ? `请提前支付您 ${copay} 的自付款，到诊当天即可直接就诊。` : "请提前支付您的自付款，到诊当天即可直接就诊。",
+    payCopayCta: "立即支付",
   },
   footer: "您收到此邮件是因为您在 Ridgeline Health 预约了就诊。",
   legal: "这是黑客松原型的演示邮件，仅供测试。非真实医疗建议，无真实病患信息。",

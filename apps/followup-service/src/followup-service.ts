@@ -1,5 +1,6 @@
 import {
   FollowUpRequestSchema,
+  type FollowUpRequest,
   type FollowUpResult,
 } from "@readback/contracts";
 import { resolveFollowUpChannel } from "./channel-router";
@@ -8,11 +9,18 @@ import type { DeliveryProvider } from "./providers/types";
 import type { FollowUpStore } from "./store/types";
 import { renderFollowUpMessage } from "./templates";
 
+export type PaymentLinkFetcher = (input: {
+  patientId: string;
+  appointmentId: string;
+  copayCents: number;
+}) => Promise<{ paymentUrl?: string } | null>;
+
 export type SendFollowUpDependencies = {
   provider: DeliveryProvider;
   store: FollowUpStore;
   now?: () => Date;
   createResultId?: () => string;
+  paymentLinkFetcher?: PaymentLinkFetcher;
 };
 
 export class FollowUpValidationError extends Error {
@@ -62,7 +70,11 @@ export async function sendFollowUp(
     return duplicateResult;
   }
 
-  const message = renderFollowUpMessage(request, route.channel);
+  const paymentUrl = await maybeFetchPaymentUrl(request, dependencies.paymentLinkFetcher);
+  const message = renderFollowUpMessage(request, route.channel, {
+    paymentUrl,
+    copayCents: request.appointment.copay_cents,
+  });
 
   try {
     const delivery =
@@ -122,4 +134,25 @@ function toIso(date: Date): string {
 
 function defaultResultId(): string {
   return `fur_${Date.now()}`;
+}
+
+async function maybeFetchPaymentUrl(
+  request: FollowUpRequest,
+  fetcher: PaymentLinkFetcher | undefined,
+): Promise<string | undefined> {
+  if (!fetcher) return undefined;
+  const copay = request.appointment.copay_cents;
+  if (!copay || copay <= 0) return undefined;
+  try {
+    const result = await fetcher({
+      patientId: request.patient_id,
+      appointmentId: request.appointment.appointment_id,
+      copayCents: copay,
+    });
+    return result?.paymentUrl;
+  } catch (err) {
+    // Payment-link fetch failures must never block the follow-up itself.
+    console.warn("[followup-service] payment link fetch failed:", err);
+    return undefined;
+  }
 }

@@ -1,0 +1,5 @@
+// Shared across all build configurations.
+// PRODUCT_NAME, PRODUCT_BUNDLE_IDENTIFIER, INFOPLIST_FILE, deployment target,
+// Swift version, and device family are driven by project.yml so XcodeGen
+// regenerates the project deterministically. Keep this file for env-style
+// per-build constants only (e.g. DASHBOARD_API_BASE_URL in Debug/Release).

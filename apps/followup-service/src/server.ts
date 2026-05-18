@@ -9,6 +9,8 @@ import {
 } from "./config";
 import { handleAgentPhoneWebhookRequest } from "./agentphone-webhook";
 import { handleFollowUpHttpRequest } from "./http-handler";
+import type { PaymentLinkFetcher } from "./followup-service";
+import { createPaymentLinkFetcherFromEnv } from "./payment-link";
 import { MockDeliveryProvider } from "./providers/mock";
 import type { DeliveryProvider } from "./providers/types";
 import { MemoryFollowUpStore } from "./store/memory";
@@ -21,6 +23,7 @@ export type FollowUpServerOptions = {
   now?: () => Date;
   createResultId?: () => string;
   processedAgentPhoneWebhookIds?: Set<string>;
+  paymentLinkFetcher?: PaymentLinkFetcher;
 };
 
 export function createFollowUpServer(
@@ -29,6 +32,8 @@ export function createFollowUpServer(
   const env = options.env ?? process.env;
   const store = options.store ?? new MemoryFollowUpStore();
   const provider = options.provider ?? createProviderFromEnv(env);
+  const paymentLinkFetcher =
+    options.paymentLinkFetcher ?? createPaymentLinkFetcherFromEnv(env);
   const processedAgentPhoneWebhookIds =
     options.processedAgentPhoneWebhookIds ?? new Set<string>();
 
@@ -46,6 +51,7 @@ export function createFollowUpServer(
                 store,
                 now: options.now,
                 createResultId: options.createResultId,
+                paymentLinkFetcher,
               })
             : url.pathname === "/webhooks/agentphone" ||
                 url.pathname === "/webhooks/sms"

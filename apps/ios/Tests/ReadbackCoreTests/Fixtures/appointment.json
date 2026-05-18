@@ -1,0 +1,9 @@
+{
+  "appointment_id": "appt_123",
+  "provider_name": "Dr. Lisa Chen",
+  "location_name": "Redwood Family Health",
+  "start_at": "2026-05-18T17:40:00.000Z",
+  "start_display": "May 18 at 10:40 AM",
+  "copay_cents": 2500,
+  "currency": "USD"
+}

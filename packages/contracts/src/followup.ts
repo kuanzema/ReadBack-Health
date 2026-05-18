@@ -89,14 +89,80 @@ export const FollowUpResultSchema = z.object({
   error_message: z.string().min(1).optional(),
 });
 
+export const PaymentProviderSchema = z.literal("paysponge");
+
+export const PaymentChainSchema = z.enum([
+  "solana",
+  "base",
+  "ethereum",
+  "polygon",
+  "tempo",
+]);
+
+export const PaymentDepositAddressSchema = z.object({
+  chain: PaymentChainSchema,
+  address: z.string().min(1),
+  token_mint: z.string().min(1).optional(),
+  token_decimals: z.number().int().nonnegative().optional(),
+  label: z.string().min(1).optional(),
+});
+
+export const PaymentQuoteStatusSchema = z.enum([
+  "estimated",
+  "unavailable",
+  "link_created",
+  "paid",
+  "refunded",
+  "expired",
+  "failed",
+]);
+
 export const PaymentQuoteSchema = z.object({
   payment_quote_id: z.string().min(1),
   patient_id: z.string().min(1),
   appointment_id: z.string().min(1),
   copay_cents: z.number().int().nonnegative(),
   currency: z.literal("USD"),
-  status: z.enum(["estimated", "unavailable", "link_created"]),
+  status: PaymentQuoteStatusSchema,
   payment_url: z.string().url().optional(),
+  provider: PaymentProviderSchema.optional(),
+  provider_quote_id: z.string().min(1).optional(),
+  provider_x402_url: z.string().url().optional(),
+  provider_mpp_url: z.string().url().optional(),
+  deposit_addresses: z.array(PaymentDepositAddressSchema).optional(),
+  expires_at: z.string().datetime({ offset: true }).optional(),
+  created_at: z.string().datetime({ offset: true }).optional(),
+  paid_at: z.string().datetime({ offset: true }).optional(),
+});
+
+export const PaymentQuoteCreateRequestSchema = z.object({
+  patient_id: z.string().min(1),
+  appointment_id: z.string().min(1),
+  copay_cents: z.number().int().positive(),
+  currency: z.literal("USD").optional(),
+  description: z.string().min(1).optional(),
+  callback_url: z.string().url().optional(),
+  expires_in_minutes: z.number().int().positive().optional(),
+});
+
+export const PaymentEventTypeSchema = z.enum([
+  "created",
+  "paid",
+  "failed",
+  "expired",
+  "refunded",
+]);
+
+export const PaymentEventSchema = z.object({
+  event_id: z.string().min(1),
+  provider: PaymentProviderSchema,
+  provider_quote_id: z.string().min(1),
+  payment_quote_id: z.string().min(1).optional(),
+  type: PaymentEventTypeSchema,
+  amount_cents: z.number().int().nonnegative().optional(),
+  currency: z.literal("USD").optional(),
+  occurred_at: z.string().datetime({ offset: true }),
+  raw: z.unknown().optional(),
 });
 
 export type FollowUpChannel = z.infer<typeof FollowUpChannelSchema>;
@@ -106,4 +172,11 @@ export type FollowUpStatus = z.infer<typeof FollowUpStatusSchema>;
 export type FollowUpProvider = z.infer<typeof FollowUpProviderSchema>;
 export type FollowUpRequest = z.infer<typeof FollowUpRequestSchema>;
 export type FollowUpResult = z.infer<typeof FollowUpResultSchema>;
+export type PaymentProvider = z.infer<typeof PaymentProviderSchema>;
+export type PaymentChain = z.infer<typeof PaymentChainSchema>;
+export type PaymentDepositAddress = z.infer<typeof PaymentDepositAddressSchema>;
+export type PaymentQuoteStatus = z.infer<typeof PaymentQuoteStatusSchema>;
 export type PaymentQuote = z.infer<typeof PaymentQuoteSchema>;
+export type PaymentQuoteCreateRequest = z.infer<typeof PaymentQuoteCreateRequestSchema>;
+export type PaymentEventType = z.infer<typeof PaymentEventTypeSchema>;
+export type PaymentEvent = z.infer<typeof PaymentEventSchema>;

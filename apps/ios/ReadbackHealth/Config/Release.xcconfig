@@ -1,0 +1,4 @@
+#include "Shared.xcconfig"
+
+// Production URL goes here when the dashboard is deployed.
+DASHBOARD_API_BASE_URL = https:/$()/readback.example.com
